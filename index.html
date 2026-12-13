@@ -245,6 +245,17 @@
     transition: background-color .25s var(--ease-emph), color .25s, transform .3s var(--ease-emph), border-color .25s; }
   .ig.on { background: var(--accent-bg); color: var(--on-container); border-color: var(--accent); transform: scale(1.06); }
 
+  .phgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .phgrid > * { position: relative; aspect-ratio: 1; border-radius: 14px; overflow: hidden; }
+  .phgrid img { width: 100%; height: 100%; object-fit: cover; }
+  .phgrid button { border: 0; cursor: pointer; }
+  .phdel { position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; border-radius: 50%; background: rgba(0,0,0,.65); color: #fff; font-size: 18px; }
+  .phadd { background: var(--surface2); color: var(--accent); font-size: 30px; }
+  .gallery { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; margin-bottom: 14px; }
+  .gallery:empty { display: none; }
+  .gallery img { flex: 0 0 100%; width: 100%; height: 260px; object-fit: contain; border-radius: 16px; background: var(--surface2); scroll-snap-align: start; cursor: pointer; }
+  .gallery.many img { flex-basis: 90%; }
+
   /* ───── Flux Media ───── */
   .hasdot { position: relative; }
   .hasdot::after { content: ""; position: absolute; top: 2px; right: 2px; width: 10px; height: 10px; border-radius: 50%;
@@ -432,6 +443,7 @@
         <div class="segment scroll" id="productSeg"></div>
 
         <div class="card">
+          <div class="gallery" id="gallery"></div>
           <div style="display:flex;align-items:center;gap:14px">
             <div class="chip a" id="storeIcon"></div>
             <div>
@@ -710,7 +722,7 @@ ru: {
   a_add_prod: "+ Товар", a_no_cat: "без категории", a_p_active: "активен", a_p_hidden: "скрыт", a_no_prods: "Товаров нет.",
   a_users: "юзеров", a_done: "выдано", a_wait: "ждут", a_revenue: "Выручка: <b>{0} ₽</b>",
   s_cat: "Категория", s_new_cat: "Новая категория", s_name: "Название", s_icon: "Иконка", s_sort: "Порядок (0 — первым)", s_show: "Показывать в магазине",
-  s_prod: "Товар", s_new_prod: "Новый товар", s_descr: "Описание", s_plans: "Тарифы: дни=цена, по строке на тариф",
+  s_prod: "Товар", s_new_prod: "Новый товар", s_descr: "Описание", s_photos: "Фото (до 5, первое — обложка)", ph_max: "Можно не больше 5 фото", s_plans: "Тарифы: дни=цена, по строке на тариф",
   s_deliver_t: "Выдача заказа #{0}", s_deliver_l: "Текст выдачи (ключ, ссылка, инструкция)", s_pct_t: "Реферальный процент", s_pct_l: "Процент (0–90)",
   s_bal_t: "Баланс", s_uid: "ID пользователя", s_amount: "Сумма (минус — списать)", s_bc_t: "Рассылка", s_bc_l: "Текст", s_send: "Отправить",
   c_reject: "Отклонить заказ #{0}?", c_del_cat: "Удалить категорию?", c_del_prod: "Удалить товар?",
@@ -746,7 +758,7 @@ en: {
   a_add_prod: "+ Product", a_no_cat: "no category", a_p_active: "active", a_p_hidden: "hidden", a_no_prods: "No products.",
   a_users: "users", a_done: "delivered", a_wait: "waiting", a_revenue: "Revenue: <b>{0} ₽</b>",
   s_cat: "Category", s_new_cat: "New category", s_name: "Name", s_icon: "Icon", s_sort: "Order (0 — first)", s_show: "Show in store",
-  s_prod: "Product", s_new_prod: "New product", s_descr: "Description", s_plans: "Plans: days=price, one per line",
+  s_prod: "Product", s_new_prod: "New product", s_descr: "Description", s_photos: "Photos (up to 5, first is the cover)", ph_max: "No more than 5 photos", s_plans: "Plans: days=price, one per line",
   s_deliver_t: "Deliver order #{0}", s_deliver_l: "Delivery text (key, link, instructions)", s_pct_t: "Referral percent", s_pct_l: "Percent (0–90)",
   s_bal_t: "Balance", s_uid: "User ID", s_amount: "Amount (negative — deduct)", s_bc_t: "Broadcast", s_bc_l: "Text", s_send: "Send",
   c_reject: "Decline order #{0}?", c_del_cat: "Delete the category?", c_del_prod: "Delete the product?",
@@ -904,7 +916,7 @@ function renderHome() {
   $("#heroDays").innerHTML = cheapest ? t("for_x", dd(cheapest.m.days)) : "&nbsp;";
   $("#homeProducts").innerHTML = all.slice(0, 8).map((p, i) => `
     <div class="item reveal" style="--i:${i}" data-open="${p.id}">
-      <div class="chip ${chipCls(p.id)}">${ico(prodIcon(p.emoji), 26)}</div>
+      <div class="chip ${chipCls(p.id)}" style="overflow:hidden">${p.thumb ? `<img src="${esc(p.thumb)}" alt="" style="width:100%;height:100%;object-fit:cover">` : ico(prodIcon(p.emoji), 26)}</div>
       <div class="info"><div class="name">${esc(p.name)}</div><div class="desc">${esc(p.descr)}</div></div>
       <div class="price">${t("from")} ${minPlan(p).price} ₽</div>
     </div>`).join("") || `<p class="sub">${t("soon")}</p>`;
@@ -946,8 +958,35 @@ function renderStore() {
   $("#storeDesc").textContent = prod.descr;
   $("#storeIcon").className = "chip " + chipCls(prod.id);
   $("#storeIcon").innerHTML = ico(prodIcon(prod.emoji), 26);
-  renderPlans(); updateTotal();
+  renderPlans(); updateTotal(); renderGallery(prod);
 }
+
+/* ───────── фото товара ───────── */
+const MAX_PHOTOS = 5;
+const PROD_PHOTOS = {};
+let galleryKey = "";
+async function getPhotos(p) {
+  if (!p?.nph) return [];
+  const key = p.id + ":" + p.pv;
+  if (!PROD_PHOTOS[key]) PROD_PHOTOS[key] = vals(await (await getDb()).get("shop/photos/" + p.id));
+  return PROD_PHOTOS[key];
+}
+async function renderGallery(p) {
+  const key = p.id + ":" + (p.nph ? p.pv : 0), box = $("#gallery");
+  if (key === galleryKey) return;
+  galleryKey = key; box.innerHTML = "";
+  try {
+    const list = await getPhotos(p);
+    if (key !== galleryKey) return; // пока грузили, выбрали другой товар
+    box.classList.toggle("many", list.length > 1);
+    box.innerHTML = list.map(src => `<img src="${esc(src)}" alt="">`).join("");
+    box.scrollLeft = 0;
+  } catch { galleryKey = ""; }
+}
+$("#gallery").onclick = e => {
+  if (e.target.tagName !== "IMG") return;
+  $("#mLightImg").src = e.target.src; $("#mLight").hidden = false;
+};
 function renderPlans() {
   const prod = curProd(); if (!prod) return;
   const custom = $("#customDays").value;
@@ -1058,14 +1097,19 @@ function openSheet(title, fields, onSave, saveText = t("save")) {
     if (f.type === "textarea") return `<label class="lbl">${f.label}</label><div class="field"><textarea id="${id}" rows="${f.rows || 4}" placeholder="${esc(f.ph || "")}">${val}</textarea></div>`;
     if (f.type === "select") return `<label class="lbl">${f.label}</label><div class="field"><select id="${id}">${f.options.map(o => `<option value="${o.v}" ${String(o.v) === String(f.value) ? "selected" : ""}>${esc(o.t)}</option>`).join("")}</select></div>`;
     if (f.type === "check") return `<label class="chk"><input type="checkbox" id="${id}" ${f.value ? "checked" : ""}> ${f.label}</label>`;
+    if (f.type === "photos") return `<label class="lbl">${f.label}</label><div class="phgrid" id="${id}"></div><input type="file" id="${id}_in" accept="image/*" multiple hidden>`;
     if (f.type === "icons") return `<label class="lbl">${f.label}</label><div class="icongrid" id="${id}" data-v="${esc(f.value)}">${ICON_KEYS.map(k => `<button type="button" class="ig ${k === f.value ? "on" : ""}" data-k="${k}">${ico(k, 24)}</button>`).join("")}</div>`;
     return `<label class="lbl">${f.label}</label><div class="field"><input id="${id}" type="${f.type || "text"}" value="${val}" placeholder="${esc(f.ph || "")}" ${f.type === "number" ? 'inputmode="numeric"' : ""}></div>`;
   }).join("");
+  fields.filter(f => f.type === "photos").forEach(photoPicker);
+  $("#shSave").disabled = false;
   $("#shSave").textContent = saveText;
   $("#shSave").onclick = async () => {
     const v = {};
-    fields.forEach(f => { const e = $("#f_" + f.k); v[f.k] = f.type === "check" ? e.checked : f.type === "icons" ? e.dataset.v : e.value; });
+    fields.forEach(f => { if (f.type === "photos") { v[f.k] = f.value; return; } const e = $("#f_" + f.k); v[f.k] = f.type === "check" ? e.checked : f.type === "icons" ? e.dataset.v : e.value; });
+    const btn = $("#shSave"); btn.disabled = true; // загрузка фото может занять время
     try { await onSave(v); closeSheet(); } catch (e) { toast(e.message || t("err")); }
+    btn.disabled = false;
   };
   el.classList.add("open");
 }
@@ -1077,6 +1121,31 @@ $("#sheet").addEventListener("click", e => {
   const g = b.parentElement; g.dataset.v = b.dataset.k;
   $$(".ig", g).forEach(x => x.classList.toggle("on", x === b));
 });
+
+function photoPicker(f) {
+  const box = $("#f_" + f.k), input = $("#f_" + f.k + "_in");
+  const draw = () => {
+    box.innerHTML = f.value.map((src, i) => `<div><img src="${esc(src)}" alt=""><button type="button" class="phdel" data-i="${i}">×</button></div>`).join("")
+      + (f.value.length < MAX_PHOTOS ? `<button type="button" class="phadd">+</button>` : "");
+  };
+  box.onclick = e => {
+    const del = e.target.closest(".phdel");
+    if (del) { f.value.splice(+del.dataset.i, 1); f.changed = true; draw(); }
+    else if (e.target.closest(".phadd")) input.click();
+  };
+  input.onchange = async () => {
+    const files = [...input.files].slice(0, MAX_PHOTOS - f.value.length);
+    if (input.files.length > files.length) toast(t("ph_max"));
+    input.value = "";
+    const btn = $("#shSave"); btn.disabled = true;
+    for (const file of files) {
+      try { f.value.push(await fileToDataUrl(file, 3072, 0.92)); f.changed = true; draw(); }
+      catch (e) { toast(e.message); }
+    }
+    btn.disabled = false;
+  };
+  draw();
+}
 
 /* ───────── админка ───────── */
 const plansToText = pl => [...pl].sort((a, b) => a.days - b.days).map(p => `${p.days}=${p.price}`).join("\n");
@@ -1166,22 +1235,28 @@ function catSheet(c) {
     { k: "active", label: t("s_show"), type: "check", value: c ? !!c.active : true },
   ], v => mut(() => api("/admin/category", "POST", { id: c?.id, name: v.name, emoji: v.emoji, sort: +v.sort || 0, active: v.active })));
 }
-function prodSheet(p) {
+async function prodSheet(p) {
   if (!S.cats.length) return toast(t("t_need_cat"));
+  let old = [];
+  try { old = await getPhotos(p); } catch (e) { return toast(e.message); } // без старых фото не открываем, чтобы их не потерять
+  const photos = { k: "photos", label: t("s_photos"), type: "photos", value: [...old] };
   openSheet(p ? t("s_prod") : t("s_new_prod"), [
     { k: "category_id", label: t("s_cat"), type: "select", value: p?.category_id ?? S.cats[0].id,
       options: S.cats.map(c => ({ v: c.id, t: c.name })) },
+    photos,
     { k: "name", label: t("s_name"), value: p?.name || "" },
     { k: "descr", label: t("s_descr"), value: p?.descr || "" },
     { k: "emoji", label: t("s_icon"), type: "icons", value: prodIcon(p?.emoji || "box") },
     { k: "plans", label: t("s_plans"), type: "textarea", rows: 4,
       value: p ? plansToText(p.plans) : "", ph: "7=129\n15=235\n30=400" },
     { k: "active", label: t("s_show"), type: "check", value: p ? !!p.active : true },
-  ], v => {
+  ], async v => {
     const plans = textToPlans(v.plans);
     if (!plans.length) throw new Error(t("t_need_plan"));
+    const thumb = !photos.changed ? p?.thumb || "" : v.photos[0] ? await thumbOf(v.photos[0]) : "";
     return mut(() => api("/admin/product", "POST", { id: p?.id, category_id: +v.category_id, name: v.name,
-      descr: v.descr, emoji: v.emoji, plans, active: v.active }));
+      descr: v.descr, emoji: v.emoji, plans, active: v.active, thumb,
+      photos: photos.changed ? v.photos : null, nph: v.photos.length, pv: photos.changed ? Date.now() : p?.pv || 0 }));
   });
 }
 
@@ -1206,19 +1281,25 @@ function adminAct(act, id) {
 }
 
 /* ───────── оплата ───────── */
-function fileToDataUrl(file, max = 1280) {
+function fileToDataUrl(file, max = 1280, quality = 0.8) {
   return new Promise((res, rej) => {
     const img = new Image(), u = URL.createObjectURL(file);
     img.onload = () => {
       const k = Math.min(1, max / Math.max(img.width, img.height));
       const c = document.createElement("canvas");
       c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
-      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-      URL.revokeObjectURL(u); res(c.toDataURL("image/jpeg", 0.8));
+      const x = c.getContext("2d");
+      x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); // прозрачный PNG не станет чёрным
+      x.imageSmoothingQuality = "high";
+      x.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(u); res(c.toDataURL("image/jpeg", quality));
     };
-    img.onerror = () => rej(new Error(t("photo_err")));
+    img.onerror = () => { URL.revokeObjectURL(u); rej(new Error(t("photo_err"))); };
     img.src = u;
   });
+}
+async function thumbOf(src) {
+  return fileToDataUrl(await (await fetch(src)).blob(), 200, 0.85);
 }
 function openPay(r, due) {
   const el = $("#sheet"), id = r.order_id;
@@ -1332,11 +1413,13 @@ async function fbApi(path, method, body) {
       return done({ ok: true });
     }
     if (k === "product") {
-      if (method === "DELETE") { await db.remove("shop/prods/" + +seg[2]); return done({ ok: true }); }
+      if (method === "DELETE") { await db.remove("shop/prods/" + +seg[2]); await db.remove("shop/photos/" + +seg[2]); return done({ ok: true }); }
       if (!String(body.name || "").trim()) throw new Error("Нужно название");
       const id = body.id || await db.nextId();
+      if (body.photos) await db.set("shop/photos/" + id, body.photos); // сначала фото, потом товар
       await db.set("shop/prods/" + id, { id, category_id: body.category_id, name: body.name.trim(), descr: body.descr || "",
-        emoji: prodIcon(body.emoji), plans: body.plans, active: !!body.active });
+        emoji: prodIcon(body.emoji), plans: body.plans, active: !!body.active,
+        thumb: body.thumb || "", nph: body.nph || 0, pv: body.pv || 0 });
       return done({ ok: true });
     }
     if (k === "order") {
