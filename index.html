@@ -375,6 +375,12 @@ if (tg) { tg.ready(); tg.expand(); }
 const tgUser = tg?.initDataUnsafe?.user || null;
 const API_BASE = ""; // если index.html лежит на другом хосте — впиши сюда https-адрес, где запущен main.py
 
+const ADMIN_ID = 8679381428;
+const PAY = { card: "5599002133562019", gram: "UQBVnTgy5FoMY05c64GV0DHQ2HW2aCtrjBRxws8FwMLXTqoA" };
+const PAY_LBL = { card: "Карта", gram: "Gram", stars: "Звёзды (подарок / NFT)" };
+let LOCAL = false, BACKEND_OK = false; // LOCAL: сервера нет, данные в localStorage устройства
+const isAdmin = () => !!(S.me?.is_admin || (tgUser && tgUser.id === ADMIN_ID));
+
 const S = { me: null, cats: [], prods: [], orders: [], links: {}, cat: null, prod: null, days: 7,
             tab: "home", adminTab: "orders", theme: "auto" };
 
@@ -389,15 +395,29 @@ function toast(msg) {
 const alertMsg = m => tg?.showAlert ? tg.showAlert(m) : alert(m);
 
 async function api(path, method = "GET", body) {
-  const r = await fetch(API_BASE + "/api" + path, {
-    method,
-    headers: { "Content-Type": "application/json", "X-Init-Data": tg?.initData || "" },
-    body: body ? JSON.stringify(body) : undefined
-  });
-  let data = {};
-  try { data = await r.json(); } catch {}
-  if (!r.ok) throw new Error(data.error || "Ошибка " + r.status);
-  return data;
+  if (!LOCAL) {
+    try {
+      const r = await fetch(API_BASE + "/api" + path, {
+        method,
+        headers: { "Content-Type": "application/json", "X-Init-Data": tg?.initData || "" },
+        body: body ? JSON.stringify(body) : undefined
+      });
+      let data = null;
+      try { data = await r.json(); } catch {}
+      if (data !== null) {
+        BACKEND_OK = true;
+        if (!r.ok) throw new Error(data.error || "Ошибка " + r.status);
+        return data;
+      }
+      const html = /html/.test(r.headers.get("content-type") || "");
+      if (!BACKEND_OK && (r.status === 404 || r.status === 405 || html)) LOCAL = true; // сервера нет — тихо уходим в локальный режим
+      else if (!r.ok) throw new Error("Ошибка " + r.status);
+      else return {};
+    } catch (e) {
+      if (e instanceof TypeError && !BACKEND_OK) LOCAL = true; else throw e;
+    }
+  }
+  return localApi(path, method, body);
 }
 
 /* ───────── навигация ───────── */
@@ -422,7 +442,7 @@ async function load() {
   renderAll();
 }
 function renderAll() {
-  $("#navAdmin").style.display = S.me?.is_admin ? "flex" : "none";
+  $("#navAdmin").style.display = isAdmin() ? "flex" : "none";
   renderUser(); renderHome(); renderStore(); renderProfile();
   if (S.tab === "admin") renderAdmin();
 }
@@ -525,10 +545,8 @@ $("#buyBtn").onclick = async () => {
     $("#useBal").checked = false;
     await load();
     const due = r.price - r.paid_balance;
-    alertMsg(`Заказ #${r.order_id} создан.\n` + (due > 0
-      ? `К оплате: ${due} ₽. Реквизиты пришли в бота, либо напиши в поддержку.`
-      : "Оплачено с баланса. Выдача придёт в бота."));
-    showTab("profile");
+    if (due > 0) openPay(r, due);
+    else { alertMsg(`Заказ #${r.order_id} оплачен с баланса. Выдача придёт в бота.`); showTab("profile"); }
   } catch (e) { toast(e.message); }
   btn.disabled = false;
 };
@@ -563,10 +581,15 @@ function renderProfile() {
       <div class="info">
         <div class="t">#${o.id} · ${esc(o.product_name)} · ${o.days} дн.</div>
         <div class="m">${o.price} ₽ · ${new Date(o.created * 1000).toLocaleDateString("ru-RU")}</div>
+        ${o.status === "pending" && !(o.receipt || o.has_receipt) && o.price - (o.paid_balance || 0) > 0 ? `<button class="btn sm" style="margin-top:8px" data-pay="${o.id}">Оплатить / прислать чек</button>` : ""}
         ${o.status === "done" && o.delivery ? `<div class="m" style="color:var(--text);margin-top:6px">${esc(o.delivery)}</div>` : ""}
       </div>
       <span class="badge ${o.status}">${STATUS[o.status] || o.status}</span>
     </div>`).join("");
+  $$("#subsList [data-pay]").forEach(b => b.onclick = () => {
+    const o = S.orders.find(x => x.id === +b.dataset.pay);
+    if (o) openPay({ order_id: o.id }, o.price - (o.paid_balance || 0));
+  });
 }
 $("#refCopy").onclick = async () => {
   const v = $("#refLink").value;
@@ -639,7 +662,7 @@ async function mut(fn) { await fn(); await load(); }
 $$("#adminSeg button").forEach(b => b.onclick = () => { S.adminTab = b.dataset.a; renderAdmin(); });
 
 async function renderAdmin() {
-  if (!S.me?.is_admin) return;
+  if (!isAdmin()) return;
   $$("#adminSeg button").forEach(b => b.classList.toggle("on", b.dataset.a === S.adminTab));
   const body = $("#adminBody");
   try {
@@ -650,6 +673,8 @@ async function renderAdmin() {
           <div style="font-weight:500">#${o.id} · ${esc(o.product_name)} · ${o.days} дн.</div>
           <div class="hint" style="margin-top:4px">${o.username ? "@" + esc(o.username) : esc(o.first_name || "")} · ID ${o.user_id}<br>
             ${o.price} ₽${o.paid_balance ? ` (с баланса ${o.paid_balance} ₽)` : ""}</div>
+          ${o.pay_method ? `<div class="hint" style="margin-top:6px">Оплата: ${PAY_LBL[o.pay_method] || esc(o.pay_method)}</div>` : `<div class="hint" style="margin-top:6px">Чек ещё не прислан</div>`}
+          ${o.receipt ? `<img src="${esc(o.receipt)}" alt="чек" style="width:100%;max-height:340px;object-fit:contain;border-radius:12px;margin-top:8px;background:var(--surface2)">` : ""}
           <div class="acts">
             <button class="btn sm" data-act="deliver" data-id="${o.id}">Выдать</button>
             <button class="btn sm danger" data-act="reject" data-id="${o.id}">Отклонить</button>
@@ -707,7 +732,8 @@ async function renderAdmin() {
         <div class="card">
           <div style="font-weight:500;margin-bottom:6px">Рассылка</div>
           <div class="acts"><button class="btn sm" data-act="broadcast">Написать всем</button></div>
-        </div>`;
+        </div>
+        ${LOCAL ? `<div class="card"><div class="hint">Режим без сервера: данные хранятся только на этом устройстве. Чтобы товары видели все, а заявки с чеками приходили сами — подними main.py и впиши его адрес в API_BASE.</div></div>` : ""}`;
     }
   } catch (e) { body.innerHTML = `<div class="card empty"><h3>Ошибка</h3><p>${esc(e.message)}</p></div>`; }
 }
@@ -770,6 +796,148 @@ function adminAct(act, id) {
     v => api("/admin/balance", "POST", { user_id: +v.uid, amount: +v.amount }).then(() => toast("Готово")));
   else if (act === "broadcast") openSheet("Рассылка", [{ k: "text", label: "Текст", type: "textarea", rows: 5 }],
     v => api("/admin/broadcast", "POST", { text: v.text }).then(() => toast("Рассылка пошла")), "Отправить");
+}
+
+/* ───────── оплата ───────── */
+function fileToDataUrl(file, max = 1280) {
+  return new Promise((res, rej) => {
+    const img = new Image(), u = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(u); res(c.toDataURL("image/jpeg", 0.8));
+    };
+    img.onerror = () => rej(new Error("Не удалось прочитать фото"));
+    img.src = u;
+  });
+}
+function openPay(r, due) {
+  const el = $("#sheet"), id = r.order_id;
+  const row = (t, v, raw) => `<div style="background:var(--surface2);border-radius:14px;padding:12px;margin-top:10px">
+    <div class="hint">${t}</div>
+    <div style="display:flex;align-items:center;gap:10px;margin-top:4px">
+      <div style="flex:1;font-weight:500;word-break:break-all">${v}</div>
+      <button class="btn sm outline" data-copy="${raw}">Копир.</button>
+    </div></div>`;
+  $(".sh-title", el).textContent = "Оплата заказа #" + id;
+  $(".sh-body", el).innerHTML = `
+    <p class="hint" style="margin:6px 0 0">К оплате: <b>${due} ₽</b>. Оплати любым способом и пришли чек.</p>
+    ${row("Карта", PAY.card.replace(/(\d{4})(?=\d)/g, "$1 "), PAY.card)}
+    ${row("Gram — эквивалент суммы по курсу", PAY.gram, PAY.gram)}
+    <div style="background:var(--surface2);border-radius:14px;padding:12px;margin-top:10px">
+      <div class="hint">Звёзды</div>
+      <div style="margin-top:4px">Оплата подарком или NFT — отправь его в канал. <b>Заявки с подарком или NFT принимаются быстрее.</b></div>
+      <div class="acts" style="margin-top:10px"><button class="btn sm outline" id="payChan">Открыть канал</button></div>
+    </div>
+    <label class="lbl">Способ оплаты</label>
+    <div class="field"><select id="payMethod">${Object.entries(PAY_LBL).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select></div>
+    <label class="lbl">Чек (скриншот) — для карты и Gram</label>
+    <div class="field"><input id="payFile" type="file" accept="image/*"></div>`;
+  $$("[data-copy]", el).forEach(b => b.onclick = async () => {
+    try { await navigator.clipboard.writeText(b.dataset.copy); } catch {}
+    toast("Скопировано");
+  });
+  $("#payChan").onclick = () => openTg(CHANNEL);
+  const save = $("#shSave");
+  save.textContent = "Отправить заявку";
+  save.onclick = async () => {
+    const method = $("#payMethod").value, f = $("#payFile").files[0];
+    if (method !== "stars" && !f) return toast("Прикрепи чек");
+    save.disabled = true;
+    try {
+      const image = f ? await fileToDataUrl(f) : null;
+      await api(`/order/${id}/receipt`, "POST", { method, image });
+      closeSheet(); await load(); showTab("profile"); toast("Заявка отправлена");
+      if (LOCAL) confirmDlg("Дублировать чек в поддержку, чтобы админ увидел сразу?", () => openTg(SUPPORT));
+    } catch (e) { toast(e.message || "Ошибка"); }
+    save.disabled = false;
+  };
+  el.classList.add("open");
+}
+
+/* ───────── локальный режим (нет main.py на хосте) ───────── */
+const LKEY = "flux_db_v1";
+function dbLoad() {
+  let d = null; try { d = JSON.parse(localStorage.getItem(LKEY)); } catch {}
+  return d || { cats: [], prods: [], orders: [], seq: 1, refPct: 10, bal: {} };
+}
+function dbSave(d) { try { localStorage.setItem(LKEY, JSON.stringify(d)); } catch { throw new Error("Память устройства заполнена"); } }
+async function localApi(path, method, body) {
+  const d = dbLoad(), uid = tgUser?.id || 0, [p, qs] = path.split("?"), seg = p.split("/").filter(Boolean);
+  const save = v => (dbSave(d), v);
+  if (p === "/bootstrap") return {
+    me: { id: uid, is_admin: isAdmin(), balance: d.bal[uid] || 0, ref_count: 0, ref_earned: 0, ref_link: CHANNEL, ref_percent: d.refPct },
+    categories: [...d.cats].sort((a, b) => a.sort - b.sort), products: d.prods,
+    orders: d.orders.filter(o => o.user_id === uid).reverse().map(({ receipt, ...o }) => ({ ...o, has_receipt: !!receipt })),
+    links: {}
+  };
+  if (p === "/order" && method === "POST") {
+    const prod = d.prods.find(x => x.id === body.product_id && x.active);
+    if (!prod) throw new Error("Товар недоступен");
+    const price = calcPrice(prod, body.days);
+    const pb = body.use_balance ? Math.min(d.bal[uid] || 0, price) : 0;
+    if (pb) d.bal[uid] -= pb;
+    const id = d.seq++;
+    d.orders.push({ id, user_id: uid, username: tgUser?.username || "", first_name: tgUser?.first_name || "",
+      product_id: prod.id, product_name: prod.name, days: body.days, price, paid_balance: pb,
+      status: "pending", created: Math.floor(Date.now() / 1000), delivery: "", pay_method: "", receipt: null });
+    return save({ order_id: id, price, paid_balance: pb });
+  }
+  if (seg[0] === "order" && seg[2] === "receipt") {
+    const o = d.orders.find(x => x.id === +seg[1] && x.user_id === uid);
+    if (!o) throw new Error("Заказ не найден");
+    o.pay_method = body.method; o.receipt = body.image || null;
+    return save({ ok: true });
+  }
+  if (seg[0] === "admin") {
+    if (!isAdmin()) throw new Error("Нет доступа");
+    const k = seg[1];
+    if (k === "orders") {
+      const st = new URLSearchParams(qs || "").get("status");
+      return { orders: d.orders.filter(o => !st || o.status === st).reverse() };
+    }
+    if (k === "stats") return {
+      users: new Set(d.orders.map(o => o.user_id)).size,
+      orders_done: d.orders.filter(o => o.status === "done").length,
+      pending: d.orders.filter(o => o.status === "pending").length,
+      revenue: d.orders.filter(o => o.status === "done").reduce((a, o) => a + o.price, 0),
+      ref_paid: 0, ref_percent: d.refPct
+    };
+    if (k === "category") {
+      if (method === "DELETE") {
+        const id = +seg[2];
+        if (d.prods.some(x => x.category_id === id)) throw new Error("Сначала удали товары категории");
+        d.cats = d.cats.filter(c => c.id !== id); return save({ ok: true });
+      }
+      if (!String(body.name || "").trim()) throw new Error("Нужно название");
+      const f = { name: body.name.trim(), emoji: body.emoji || "📦", sort: body.sort || 0, active: !!body.active };
+      const row = body.id ? d.cats.find(c => c.id === body.id) : null;
+      if (row) Object.assign(row, f); else d.cats.push({ id: d.seq++, ...f });
+      return save({ ok: true });
+    }
+    if (k === "product") {
+      if (method === "DELETE") { d.prods = d.prods.filter(x => x.id !== +seg[2]); return save({ ok: true }); }
+      if (!String(body.name || "").trim()) throw new Error("Нужно название");
+      const f = { category_id: body.category_id, name: body.name.trim(), descr: body.descr || "", emoji: body.emoji || "📦",
+        plans: body.plans, active: !!body.active };
+      const row = body.id ? d.prods.find(x => x.id === body.id) : null;
+      if (row) Object.assign(row, f); else d.prods.push({ id: d.seq++, ...f });
+      return save({ ok: true });
+    }
+    if (k === "order") {
+      const o = d.orders.find(x => x.id === +seg[2]);
+      if (!o) throw new Error("Заказ не найден");
+      if (seg[3] === "deliver") { o.status = "done"; o.delivery = body.text || ""; }
+      else if (seg[3] === "reject") { o.status = "rejected"; if (o.paid_balance) d.bal[o.user_id] = (d.bal[o.user_id] || 0) + o.paid_balance; }
+      return save({ ok: true });
+    }
+    if (k === "settings") { d.refPct = Math.max(0, Math.min(90, +body.ref_percent || 0)); return save({ ok: true }); }
+    if (k === "balance") { d.bal[body.user_id] = Math.max(0, (d.bal[body.user_id] || 0) + (+body.amount || 0)); return save({ ok: true }); }
+    if (k === "broadcast") throw new Error("Рассылка работает только с сервером");
+  }
+  throw new Error("Недоступно без сервера");
 }
 
 /* ───────── старт ───────── */
