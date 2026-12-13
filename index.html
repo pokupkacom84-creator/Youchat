@@ -245,6 +245,60 @@
     transition: background-color .25s var(--ease-emph), color .25s, transform .3s var(--ease-emph), border-color .25s; }
   .ig.on { background: var(--accent-bg); color: var(--on-container); border-color: var(--accent); transform: scale(1.06); }
 
+  /* ───── Flux Media ───── */
+  .hasdot { position: relative; }
+  .hasdot::after { content: ""; position: absolute; top: 2px; right: 2px; width: 10px; height: 10px; border-radius: 50%;
+    background: var(--danger); box-shadow: 0 0 0 2px var(--surface); }
+  .nav .pill.hasdot::after { top: 3px; right: 12px; box-shadow: 0 0 0 2px var(--nav); }
+  #adminSeg button[data-n]::after { content: attr(data-n); background: var(--accent); color: var(--on-accent);
+    border-radius: 999px; font-size: 11px; font-weight: 600; min-width: 18px; padding: 1px 5px; text-align: center; }
+  .mstat { border-radius: var(--radius); padding: 16px 18px; margin-bottom: 14px; background: var(--surface2); }
+  .mstat .mt { font-size: 17px; font-weight: 500; margin-bottom: 4px; }
+  .mstat.ok { background: var(--c-bg); color: var(--c-fg); } .mstat.ok .hint { color: inherit; opacity: .85; }
+  .mstat.bad { box-shadow: inset 0 0 0 1px var(--danger-line); } .mstat.bad .mt { color: var(--danger); }
+  .mstat .btn { margin-top: 12px; }
+  .err { color: var(--danger); font-size: 14px; min-height: 20px; margin: 6px 4px 8px; }
+  .mrew { background: var(--bg); border-radius: 16px; padding: 12px 14px; font-size: 15px; margin: 6px 0 4px; transition: background-color .3s, color .3s; }
+  .mrew.on { background: var(--accent-bg); color: var(--on-container); }
+  .mtier { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--outline); }
+  .mtier:last-of-type { border-bottom: 0; }
+  .mtier b { color: var(--accent); font-weight: 600; }
+  .mmeta { font-size: 13px; color: var(--muted); line-height: 1.6; margin-top: 8px; word-break: break-word; }
+  .mmeta b { color: var(--text); }
+
+  .mchat { position: fixed; inset: 0; z-index: 65; background: var(--bg); display: flex; flex-direction: column;
+    height: 100dvh; animation: fadeThrough .3s var(--ease-dec); }
+  .mchat[hidden] { display: none; }
+  .mc-head { display: flex; align-items: center; gap: 10px; padding: calc(env(safe-area-inset-top, 0px) + 8px) 12px 10px;
+    background: var(--surface); border-bottom: 1px solid var(--outline); }
+  .mc-t { flex: 1; min-width: 0; } .mc-t b, .mc-t small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mc-t b { font-size: 16px; font-weight: 500; } .mc-t small { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .mc-msgs { flex: 1; overflow-y: auto; padding: 12px 12px 16px; display: flex; flex-direction: column; gap: 6px; overscroll-behavior: contain; }
+  .mc-day { text-align: center; margin: 8px 0 2px; } .mc-day span { font-size: 12px; color: var(--muted); background: var(--surface); padding: 4px 12px; border-radius: 999px; }
+  .mc-sys { align-self: center; max-width: 90%; text-align: center; font-size: 13px; color: var(--muted); background: var(--surface); border-radius: 14px; padding: 8px 14px; line-height: 1.4; }
+  .mc-b { max-width: 82%; align-self: flex-start; background: var(--surface2); color: var(--text); border-radius: 20px 20px 20px 6px;
+    padding: 9px 13px 6px; animation: rise .3s var(--ease-dec) both; overflow-wrap: anywhere; }
+  .mc-b.mine { align-self: flex-end; background: var(--accent-bg); color: var(--on-container); border-radius: 20px 20px 6px 20px; }
+  .mc-b.notice { border: 1px solid var(--accent); }
+  .mc-tx { font-size: 15px; line-height: 1.4; white-space: pre-wrap; }
+  .mc-ph { display: block; max-width: 100%; max-height: 300px; min-height: 60px; min-width: 120px; object-fit: contain; border-radius: 14px; margin: 0 0 6px; background: var(--surface); cursor: zoom-in; }
+  .mc-meta { display: flex; justify-content: flex-end; gap: 8px; font-size: 11px; opacity: .65; margin-top: 3px; }
+  .mc-meta span { margin-right: auto; font-weight: 500; }
+  .mc-empty { margin: auto; text-align: center; color: var(--muted); padding: 30px; line-height: 1.45; }
+  .mc-empty .big { width: 56px; height: 56px; margin: 0 auto 10px; border-radius: 18px; background: var(--accent-bg); color: var(--on-container); display: grid; place-items: center; }
+  .mc-prev { position: relative; padding: 8px 14px; background: var(--surface); border-top: 1px solid var(--outline); }
+  .mc-prev[hidden] { display: none; }
+  .mc-prev img { height: 70px; width: 70px; object-fit: cover; border-radius: 12px; display: block; }
+  .mc-prev button { position: absolute; top: 2px; left: 76px; width: 24px; height: 24px; border: 0; border-radius: 50%; background: var(--danger); color: var(--bg); display: grid; place-items: center; cursor: pointer; }
+  .mc-compose { display: flex; align-items: flex-end; gap: 8px; padding: 8px 10px calc(env(safe-area-inset-bottom, 0px) + 8px); background: var(--surface); border-top: 1px solid var(--outline); }
+  .mc-compose textarea { flex: 1; min-width: 0; max-height: 112px; border: 1px solid var(--outline); border-radius: 22px; background: var(--bg); color: var(--text);
+    padding: 11px 16px; font: 16px/1.35 inherit; outline: none; resize: none; font-family: inherit; }
+  .mc-compose textarea:focus { border-color: var(--accent); }
+  .mc-send { width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; cursor: pointer; flex: none; transition: transform .2s var(--ease-emph), opacity .2s; }
+  .mc-send:active { transform: scale(.9); } .mc-send:disabled { opacity: .5; }
+  .mlight { position: fixed; inset: 0; z-index: 90; background: rgba(0,0,0,.92); display: flex; align-items: center; justify-content: center; padding: 12px; }
+  .mlight[hidden] { display: none; } .mlight img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   }
@@ -293,6 +347,9 @@
     <symbol id="i-cart" viewBox="0 0 24 24"><path d="M3 4h2l2 11h11l2-8H6"/><circle cx="9" cy="19.5" r="1.2"/><circle cx="17" cy="19.5" r="1.2"/></symbol>
     <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M4 7a2 2 0 0 1 2-2h12v3M4 7v11a2 2 0 0 0 2 2h14V8H6a2 2 0 0 1-2-1"/><path d="M16 14h.01"/></symbol>
     <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.500 20c.5-3.500 3.300-5.500 6.500-5.500s6 2 6.500 5.500M16 5a3.500 3.500 0 0 1 0 7M18 14.800c2 .6 3.300 2.400 3.500 5.200"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></symbol>
+    <symbol id="i-clip" viewBox="0 0 24 24"><path d="M20 11l-8 8a5 5 0 0 1-7-7l8.5-8.5a3.5 3.5 0 0 1 5 5L10 17a2 2 0 0 1-3-3l7-7"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   </defs>
 </svg>
 
@@ -329,6 +386,15 @@
 
       <div class="section-title" data-i18n="choose_product"></div>
       <div id="homeProducts"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+
+      <div class="card promo" id="mediaPromo">
+        <div class="chip b"><svg width="26" height="26"><use href="#i-video"/></svg></div>
+        <div style="flex:1">
+          <div class="t" data-i18n="m_promo_t"></div>
+          <div class="s" id="mPromoS"></div>
+        </div>
+        <svg width="22" height="22" style="color:var(--muted)"><use href="#i-chevron-r"/></svg>
+      </div>
 
       <div class="card">
         <div style="font-size:19px;font-weight:500" data-i18n="more_title"></div>
@@ -427,10 +493,47 @@
       </div>
 
       <div class="card list">
+        <div class="list-item" id="mediaItem"><svg width="22" height="22"><use href="#i-video"/></svg><span data-i18n="m_promo_t"></span><span class="arr"><svg width="20" height="20"><use href="#i-chevron-r"/></svg></span></div>
         <div class="list-item" id="supportBtn"><svg width="22" height="22"><use href="#i-chat"/></svg><span data-i18n="support"></span><span class="arr"><svg width="20" height="20"><use href="#i-ext"/></svg></span></div>
         <div class="list-item" id="channelBtn2"><svg width="22" height="22"><use href="#i-info"/></svg><span data-i18n="project_channel"></span><span class="arr"><svg width="20" height="20"><use href="#i-ext"/></svg></span></div>
         <div class="list-item" id="reviewsBtn2"><svg width="22" height="22"><use href="#i-star"/></svg><span data-i18n="reviews"></span><span class="arr"><svg width="20" height="20"><use href="#i-ext"/></svg></span></div>
       </div>
+    </section>
+
+    <!-- FLUX MEDIA -->
+    <section class="screen" id="screen-media">
+      <h1 data-i18n="m_title"></h1>
+
+      <div class="card hero">
+        <img class="hero-logo" id="mHeroLogo" alt="">
+        <div class="label" data-i18n="m_hero_l"></div>
+        <h2 data-i18n-html="m_hero_h"></h2>
+        <p data-i18n="m_hero_p"></p>
+      </div>
+
+      <div class="card" id="mTiers"></div>
+      <div id="mStatus"></div>
+
+      <div class="card" id="mForm">
+        <div style="font-size:20px;font-weight:500;margin-bottom:6px" data-i18n="m_apply"></div>
+        <label class="lbl" data-i18n="m_tiktok"></label>
+        <div class="field"><input id="mTiktok" maxlength="80" placeholder="@username" autocomplete="off" autocapitalize="off"></div>
+        <label class="lbl" data-i18n="m_video"></label>
+        <div class="field"><input id="mVideo" maxlength="500" type="url" data-i18n-ph="m_video_ph" autocomplete="off"></div>
+        <label class="lbl" data-i18n="m_views"></label>
+        <div class="field"><input id="mViews" type="number" min="1" max="1000000000" inputmode="numeric" data-i18n-ph="m_views_ph"></div>
+        <div class="mrew" id="mReward"></div>
+        <div style="font-size:17px;font-weight:500;margin:18px 0 2px" data-i18n="m_pay_t"></div>
+        <p class="hint" data-i18n="m_pay_p"></p>
+        <label class="lbl" data-i18n="m_bank"></label>
+        <div class="field"><input id="mBank" maxlength="80" data-i18n-ph="m_bank_ph" autocomplete="off"></div>
+        <label class="lbl" data-i18n="m_card"></label>
+        <div class="field"><input id="mCard" maxlength="32" inputmode="numeric" data-i18n-ph="m_card_ph" autocomplete="off"></div>
+        <div class="err" id="mErr"></div>
+        <button class="btn block" id="mSubmit" type="button" data-i18n="m_send"></button>
+      </div>
+
+      <div id="mHist"></div>
     </section>
 
     <!-- АДМИНКА -->
@@ -440,6 +543,7 @@
         <button data-a="orders" data-i18n="a_orders"></button>
         <button data-a="prods" data-i18n="a_prods"></button>
         <button data-a="cats" data-i18n="a_cats"></button>
+        <button data-a="media" data-i18n="m_a_tab"></button>
         <button data-a="more" data-i18n="a_more"></button>
       </div>
       <div id="adminBody"></div>
@@ -465,6 +569,23 @@
     </div>
   </div>
 
+  <div class="mchat" id="mChat" hidden>
+    <div class="mc-head">
+      <button class="iconbtn" id="mcBack" aria-label="Back"><svg width="24" height="24"><use href="#i-back"/></svg></button>
+      <div class="avatar sm" id="mcAv">F</div>
+      <div class="mc-t"><b id="mcTitle"></b><small id="mcSub"></small></div>
+    </div>
+    <div class="mc-msgs" id="mcMsgs"></div>
+    <div class="mc-prev" id="mcPrev" hidden><img id="mcPrevImg" alt=""><button id="mcPrevX" type="button" aria-label="Remove"><svg width="14" height="14"><use href="#i-x"/></svg></button></div>
+    <div class="mc-compose">
+      <button class="iconbtn" id="mcAttach" type="button" aria-label="Attach"><svg width="24" height="24"><use href="#i-clip"/></svg></button>
+      <input type="file" id="mcFile" accept="image/*" hidden>
+      <textarea id="mcText" rows="1" maxlength="1500" data-i18n-ph="m_msg_ph"></textarea>
+      <button class="mc-send" id="mcSend" type="button" aria-label="Send"><svg width="22" height="22"><use href="#i-send"/></svg></button>
+    </div>
+  </div>
+  <div class="mlight" id="mLight" hidden><img id="mLightImg" alt=""></div>
+
   <div class="toast" id="toast"></div>
 </div>
 
@@ -484,7 +605,7 @@ const V = "10.12.2", G = `https://www.gstatic.com/firebasejs/${V}/`;
 const uid = window.Telegram?.WebApp?.initDataUnsafe?.user?.id;
 const FB = {};
 try {
-  const [{ initializeApp }, { getAnalytics, isSupported, logEvent }, { getDatabase, ref, set, get, onValue, update, remove, runTransaction }] =
+  const [{ initializeApp }, { getAnalytics, isSupported, logEvent }, { getDatabase, ref, set, get, onValue, update, remove, runTransaction, push, query, limitToLast }] =
     await Promise.all([import(G + "firebase-app.js"), import(G + "firebase-analytics.js"), import(G + "firebase-database.js")]);
   const app = initializeApp(firebaseConfig);
   const db = getDatabase(app);
@@ -511,6 +632,8 @@ try {
   };
   // любое изменение магазина двигает shop/ts — приложение обновляется само
   FB.watch = cb => { let first = true; onValue(ref(db, "shop/ts"), () => { if (first) { first = false; return; } cb(); }, () => {}); };
+  // низкоуровневый доступ для модуля Flux Media (чат, заявки)
+  FB.raw = { db, root: ref(db), r: p => ref(db, p), get, set, update, push, onValue, query, limitToLast };
   FB.ready = true;
 } catch (e) { console.warn("Firebase off:", e); }
 window.FB = FB;
@@ -703,11 +826,12 @@ function showTab(tab) {
   $(".content").scrollTop = 0;
   if (tg) tg.BackButton[tab === "home" ? "hide" : "show"]();
   if (tab === "admin") renderAdmin();
+  if (tab === "media") mediaRender();
   fb("event", "screen_view", { screen_name: tab });
 }
 $$(".nav button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
 $$("[data-go]").forEach(el => el.onclick = () => showTab(el.dataset.go));
-if (tg) tg.BackButton.onClick(() => showTab("home"));
+if (tg) tg.BackButton.onClick(() => (window.mediaChatIsOpen?.() ? mediaChatClose() : showTab("home")));
 $("#refreshBtn").onclick = async () => {
   const b = $("#refreshBtn"); b.classList.remove("spin"); void b.offsetWidth; b.classList.add("spin");
   try { await load(); toast(t("refreshed")); } catch (e) { toast(e.message); }
@@ -725,6 +849,7 @@ function renderAll() {
   $("#navAdmin").style.display = isAdmin() ? "flex" : "none";
   renderUser(); renderHome(); renderStore(); renderProfile();
   if (S.tab === "admin") renderAdmin();
+  mediaRender();
 }
 
 const shopProds = catId => S.prods.filter(p => p.active && p.category_id === catId && p.plans.length);
@@ -988,6 +1113,8 @@ async function renderAdmin() {
             </div>
           </div>`;
         }).join("") || `<p class="sub">${t("a_no_prods")}</p>`);
+    } else if (S.adminTab === "media") {
+      await mediaAdminRender(body);
     } else {
       const s = await api("/admin/stats");
       body.innerHTML = `
@@ -1201,6 +1328,434 @@ async function fbApi(path, method, body) {
   throw new Error("Offline");
 }
 
+/* ───────── Flux Media: заявки креаторов, выплаты, чат ───────── */
+Object.assign(I18N.ru, {
+  m_title: "Flux Media", m_hero_l: "СТАНЬ КРЕАТОРОМ", m_hero_h: "Снимай ролики —<br>получай деньги",
+  m_hero_p: "Опубликуй ролик в TikTok с упоминанием Flux и получи выплату за подтверждённые просмотры.",
+  m_promo_t: "Flux Media", m_promo_s: "До {0} за ролик в TikTok",
+  m_rewards: "Награды за просмотры", m_views_plus: "{0}+ просмотров", m_per_video: "за один ролик",
+  m_rules: "Учитывается один опубликованный TikTok-ролик. Укажи реальное число просмотров и ссылку — администрация проверит статистику вручную. Один ролик можно подать только один раз.",
+  m_apply: "Заявка на выплату", m_tiktok: "TikTok аккаунт", m_video: "Ссылка на ролик", m_video_ph: "https://www.tiktok.com/…",
+  m_views: "Количество просмотров", m_views_ph: "Например, 5200",
+  m_reward_min: "Минимум для выплаты — {0} просмотров", m_reward_val: "Выплата: {0} · {1} просмотров",
+  m_pay_t: "Реквизиты для выплаты", m_pay_p: "Необязательно — способ можно согласовать в чате. Не указывай CVV, PIN, срок действия карты и коды из SMS.",
+  m_bank: "Банк", m_bank_ph: "Название банка", m_card: "Номер карты", m_card_ph: "Необязательно",
+  m_send: "Отправить на рассмотрение", m_sending: "Отправляем…", m_sent: "Заявка отправлена",
+  m_e_tg: "Открой приложение в Telegram, чтобы подать заявку.", m_e_video: "Нужна корректная https-ссылка на ролик TikTok (подходят и короткие ссылки).",
+  m_e_user: "Укажи корректный TikTok username (латиница, цифры, точка, подчёркивание).", m_e_views: "Для заявки нужно не менее {0} просмотров.",
+  m_e_card: "Номер карты: от 12 до 19 цифр.", m_e_bank: "Укажи банк для этих реквизитов.", m_e_dup: "Этот ролик уже подавали.",
+  m_e_pending: "У тебя уже есть заявка на рассмотрении.", m_e_ban: "Подача заявок Media для тебя закрыта.",
+  m_s_pending: "На рассмотрении", m_s_paid: "Выплачено", m_s_rejected: "Отклонена", m_s_banned: "Заблокирован",
+  m_st_pending_t: "Заявка на рассмотрении", m_st_pending_p: "Администрация проверит ролик и просмотры. Ответ придёт сюда и в чат.",
+  m_st_paid_t: "Выплата отправлена", m_st_paid_p: "Выплата {0} подтверждена. Спасибо за ролик! Можно подать следующий.",
+  m_st_rejected_t: "Заявка отклонена", m_st_rejected_p: "Можно исправить данные и подать заявку заново.",
+  m_st_banned_t: "Подача заявок закрыта", m_st_banned_p: "Подробности — в чате с администрацией.",
+  m_reason: "Причина: {0}", m_review: "Оставить отзыв",
+  m_chat_admin: "Чат с администрацией", m_chat_sub: "Flux Media · поддержка", m_chat_sub2: "Вопросы по заявке и выплате",
+  m_chat_open: "Открыть", m_chat_new: "Новое сообщение", m_msg_ph: "Сообщение", m_photo: "Фото", m_admin: "Администрация",
+  m_chat_empty_t: "Пока нет сообщений", m_chat_empty_p: "Напиши первое сообщение или отправь скриншот.",
+  m_today: "Сегодня", m_yesterday: "Вчера", m_new_msg: "Новое сообщение от администрации", m_img_err: "Выбери изображение до 8 МБ",
+  m_hist: "Мои заявки", m_st_apps: "заявок", m_st_paid: "выплат", m_st_sum: "получено",
+  m_a_tab: "Media", m_a_pending: "Ожидают", m_a_all: "Все", m_a_chats: "Чаты",
+  m_a_pend_n: "ожидают", m_a_paid_n: "выплат", m_a_sum: "выплачено",
+  m_a_rewards: "Награды за просмотры", m_a_edit: "Изменить", m_a_tiers_t: "Награды за просмотры", m_a_tiers_l: "Просмотры=Награда, каждая с новой строки",
+  m_a_tiers_err: "Добавь хотя бы одну строку вида 2000=150", m_a_saved: "Сохранено",
+  m_a_pay: "Выплачено · {0}", m_a_reject: "Отклонить", m_a_ban: "Заблокировать", m_a_unban: "Разблокировать", m_a_chat: "Чат", m_a_link: "Открыть ролик",
+  m_a_none: "Заявок нет", m_a_nochats: "Диалогов пока нет", m_a_done: "Готово", m_a_gone: "Заявка уже обработана",
+  m_a_c_paid: "Подтверди, что ты уже отправил {0}. Пользователь получит уведомление в чате.",
+  m_a_reject_t: "Отклонить заявку", m_a_ban_t: "Отклонить и заблокировать", m_a_reason_l: "Причина (необязательно)",
+  m_a_bank: "Банк", m_a_card: "Карта", m_a_no: "не указан(а)",
+  m_n_sent: "Заявка отправлена: @{0} · {1} просмотров · {2}"
+});
+Object.assign(I18N.en, {
+  m_title: "Flux Media", m_hero_l: "BECOME A CREATOR", m_hero_h: "Make videos —<br>get paid",
+  m_hero_p: "Post a TikTok mentioning Flux and get paid for verified views.",
+  m_promo_t: "Flux Media", m_promo_s: "Up to {0} per TikTok video",
+  m_rewards: "Rewards for views", m_views_plus: "{0}+ views", m_per_video: "per video",
+  m_rules: "One published TikTok video counts. Enter the real view count and the link — the admin checks the stats manually. Each video can be submitted only once.",
+  m_apply: "Payout request", m_tiktok: "TikTok account", m_video: "Video link", m_video_ph: "https://www.tiktok.com/…",
+  m_views: "View count", m_views_ph: "e.g. 5200",
+  m_reward_min: "Minimum for a payout — {0} views", m_reward_val: "Payout: {0} · {1} views",
+  m_pay_t: "Payout details", m_pay_p: "Optional — you can agree on a method in the chat. Never share CVV, PIN, card expiry or SMS codes.",
+  m_bank: "Bank", m_bank_ph: "Bank name", m_card: "Card number", m_card_ph: "Optional",
+  m_send: "Submit for review", m_sending: "Sending…", m_sent: "Request sent",
+  m_e_tg: "Open the app in Telegram to submit a request.", m_e_video: "Enter a valid https TikTok video link (short links work too).",
+  m_e_user: "Enter a valid TikTok username (letters, digits, dot, underscore).", m_e_views: "At least {0} views are required.",
+  m_e_card: "Card number: 12 to 19 digits.", m_e_bank: "Enter the bank for these details.", m_e_dup: "This video has already been submitted.",
+  m_e_pending: "You already have a request under review.", m_e_ban: "Media requests are closed for you.",
+  m_s_pending: "Under review", m_s_paid: "Paid", m_s_rejected: "Declined", m_s_banned: "Blocked",
+  m_st_pending_t: "Request under review", m_st_pending_p: "The admin will check the video and views. You'll get the answer here and in the chat.",
+  m_st_paid_t: "Payout sent", m_st_paid_p: "Payout of {0} confirmed. Thanks for the video! You can submit the next one.",
+  m_st_rejected_t: "Request declined", m_st_rejected_p: "Fix the details and submit again.",
+  m_st_banned_t: "Requests closed", m_st_banned_p: "See the chat with the admin for details.",
+  m_reason: "Reason: {0}", m_review: "Leave a review",
+  m_chat_admin: "Chat with admin", m_chat_sub: "Flux Media · support", m_chat_sub2: "Questions about your request or payout",
+  m_chat_open: "Open", m_chat_new: "New message", m_msg_ph: "Message", m_photo: "Photo", m_admin: "Admin",
+  m_chat_empty_t: "No messages yet", m_chat_empty_p: "Write the first message or send a screenshot.",
+  m_today: "Today", m_yesterday: "Yesterday", m_new_msg: "New message from the admin", m_img_err: "Choose an image up to 8 MB",
+  m_hist: "My requests", m_st_apps: "requests", m_st_paid: "payouts", m_st_sum: "received",
+  m_a_tab: "Media", m_a_pending: "Pending", m_a_all: "All", m_a_chats: "Chats",
+  m_a_pend_n: "pending", m_a_paid_n: "payouts", m_a_sum: "paid out",
+  m_a_rewards: "Rewards for views", m_a_edit: "Edit", m_a_tiers_t: "Rewards for views", m_a_tiers_l: "Views=Reward, one per line",
+  m_a_tiers_err: "Add at least one line like 2000=150", m_a_saved: "Saved",
+  m_a_pay: "Paid · {0}", m_a_reject: "Decline", m_a_ban: "Block", m_a_unban: "Unblock", m_a_chat: "Chat", m_a_link: "Open video",
+  m_a_none: "No requests", m_a_nochats: "No conversations yet", m_a_done: "Done", m_a_gone: "Request already handled",
+  m_a_c_paid: "Confirm you have already sent {0}. The user will be notified in the chat.",
+  m_a_reject_t: "Decline request", m_a_ban_t: "Decline and block", m_a_reason_l: "Reason (optional)",
+  m_a_bank: "Bank", m_a_card: "Card", m_a_no: "not set",
+  m_n_sent: "Request sent: @{0} · {1} views · {2}"
+});
+
+const MEDIA = {
+  tiers: [{ min: 2000, amount: 150 }, { min: 5000, amount: 450 }, { min: 10000, amount: 750 }],
+  latest: null, mine: [], meta: {}, adminApps: {}, index: {}, started: false, chat: null, file: null, busy: false, adminView: "pending"
+};
+const mUid = () => tgUser?.id || 0;
+const mRaw = () => window.FB?.raw;
+const rub = n => Number(n || 0).toLocaleString(locale()) + " ₽";
+const mTiers = () => [...MEDIA.tiers].sort((a, b) => a.min - b.min);
+const mTier = v => { const n = Number(v) || 0; return mTiers().reverse().find(x => n >= x.min) || null; };
+const mMin = () => mTiers()[0]?.min || 0;
+const mTime = ts => new Date(ts).toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" });
+const mDate = ts => new Date(ts).toLocaleDateString(locale(), { day: "numeric", month: "short", year: "numeric" });
+function mDay(ts) {
+  const d = new Date(ts), n = new Date();
+  if (d.toDateString() === n.toDateString()) return t("m_today");
+  n.setDate(n.getDate() - 1);
+  return d.toDateString() === n.toDateString() ? t("m_yesterday") : d.toLocaleDateString(locale(), { day: "numeric", month: "long" });
+}
+const mStatusCls = s => s === "paid" ? "done" : (s === "rejected" || s === "banned") ? "rejected" : "pending";
+const mStatusTxt = s => t("m_s_" + s);
+
+/* ── подписки Firebase ── */
+function mediaStart() {
+  const R = mRaw(); if (MEDIA.started || !R) return;
+  MEDIA.started = true;
+  const uid = mUid();
+  R.onValue(R.r("media/config/tiers"), s => {
+    const arr = Object.values(s.val() || {}).filter(x => x && +x.min > 0 && +x.amount >= 0).map(x => ({ min: +x.min, amount: +x.amount }));
+    if (arr.length) MEDIA.tiers = arr;
+    mediaRender();
+  }, () => {});
+  if (uid) {
+    let tm;
+    R.onValue(R.r("media/latest/" + uid), s => { MEDIA.latest = s.val(); mediaRender(); clearTimeout(tm); tm = setTimeout(mediaLoadMine, 150); }, () => {});
+    let prev = false;
+    R.onValue(R.r("media/chats/" + uid + "/meta"), s => {
+      MEDIA.meta = s.val() || {};
+      if (MEDIA.meta.userUnread && !prev && !MEDIA.chat) { toast(t("m_new_msg")); }
+      prev = !!MEDIA.meta.userUnread; mediaRender();
+    }, () => {});
+  }
+  if (isAdmin()) {
+    R.onValue(R.query(R.r("media/apps"), R.limitToLast(200)), s => {
+      MEDIA.adminApps = {}; s.forEach(x => { MEDIA.adminApps[x.key] = x.val() || {}; });
+      mediaBadge(); mediaAdminRefresh();
+    }, () => {});
+    R.onValue(R.r("media/chatIndex"), s => { MEDIA.index = s.val() || {}; mediaBadge(); mediaAdminRefresh(); }, () => {});
+  }
+}
+async function mediaLoadMine() {
+  const R = mRaw(), uid = mUid(); if (!R || !uid) return;
+  try {
+    const ids = Object.keys((await R.get(R.r("media/uapps/" + uid))).val() || {});
+    const rows = await Promise.all(ids.map(async id => { const v = (await R.get(R.r("media/apps/" + id))).val(); return v && { ...v, id }; }));
+    MEDIA.mine = rows.filter(Boolean).sort((a, b) => b.ts - a.ts);
+    mediaRender();
+  } catch {}
+}
+function mediaBadge() {
+  if (!isAdmin()) return;
+  const n = Object.values(MEDIA.adminApps).filter(a => a.status === "pending").length + Object.values(MEDIA.index).filter(x => x.adminUnread).length;
+  $("#navAdmin .pill").classList.toggle("hasdot", n > 0);
+  const b = $('#adminSeg [data-a="media"]'); if (b) { if (n) b.dataset.n = n; else delete b.dataset.n; }
+}
+const mediaAdminRefresh = () => { if (S.tab === "admin" && S.adminTab === "media") renderAdmin(); };
+
+/* ── экран креатора ── */
+function mediaRender() {
+  const uid = mUid(), ready = !!mRaw(), L = MEDIA.latest, st = L?.status;
+  $("#mPromoS").textContent = t("m_promo_s", rub(Math.max(...MEDIA.tiers.map(x => x.amount))));
+  $("#mediaPromo .chip").classList.toggle("hasdot", !!MEDIA.meta.userUnread);
+  if (!$("#screen-media").classList.contains("active")) return;
+
+  $("#mTiers").innerHTML = `<div style="font-size:20px;font-weight:500;margin-bottom:4px">${t("m_rewards")}</div>` +
+    mTiers().map(x => `<div class="mtier"><div><div style="font-weight:500">${t("m_views_plus", x.min.toLocaleString(locale()))}</div><div class="hint">${t("m_per_video")}</div></div><b>${rub(x.amount)}</b></div>`).join("") +
+    `<p class="hint" style="margin-top:10px">${t("m_rules")}</p>`;
+
+  let html = "";
+  if (!uid) html = `<div class="mstat bad"><div class="mt">${t("m_e_tg")}</div></div>`;
+  else if (!ready) html = `<div class="mstat bad"><div class="mt">${t("no_db")}</div></div>`;
+  else if (st) {
+    const cls = st === "paid" ? "ok" : st === "pending" ? "" : "bad";
+    const body = st === "paid" ? t("m_st_paid_p", rub(L.amount)) : t("m_st_" + st + "_p");
+    html += `<div class="mstat ${cls}"><div class="mt">${t("m_st_" + st + "_t")}</div><div class="hint">${esc(body)}</div>` +
+      (L.reason ? `<div class="hint" style="margin-top:6px">${esc(t("m_reason", L.reason))}</div>` : "") +
+      (st === "paid" ? `<button class="btn sm" data-mm="review">${ico("star", 18)}${t("m_review")}</button>` : "") + `</div>`;
+    html += `<div class="card promo" data-mm="chat"><div class="chip a ${MEDIA.meta.userUnread ? "hasdot" : ""}">${ico("chat", 24)}</div>
+      <div style="flex:1"><div class="t">${t("m_chat_admin")}</div><div class="s">${MEDIA.meta.userUnread ? t("m_chat_new") : t("m_chat_sub2")}</div></div>${ico("chevron-r", 22)}</div>`;
+  }
+  $("#mStatus").innerHTML = html;
+  $("#mForm").style.display = (!uid || !ready || st === "pending" || st === "banned") ? "none" : "block";
+  mediaRewardPreview();
+
+  const paid = MEDIA.mine.filter(a => a.status === "paid");
+  $("#mHist").innerHTML = MEDIA.mine.length ? `<div class="section-title">${t("m_hist")}</div><div class="card">
+    <div class="stats3" style="margin-top:0"><div class="stat"><b>${MEDIA.mine.length}</b><span>${t("m_st_apps")}</span></div>
+      <div class="stat"><b>${paid.length}</b><span>${t("m_st_paid")}</span></div>
+      <div class="stat"><b>${rub(paid.reduce((s, a) => s + (+a.amount || 0), 0))}</b><span>${t("m_st_sum")}</span></div></div>` +
+    MEDIA.mine.map(a => `<div class="sub-item"><div class="info"><div class="t">@${esc(a.tiktok)} · ${Number(a.views).toLocaleString(locale())}</div>
+      <div class="m">${rub(a.amount)} · ${mDate(a.ts)}${a.reason ? " · " + esc(a.reason) : ""}</div></div>
+      <span class="badge ${mStatusCls(a.status)}">${mStatusTxt(a.status)}</span></div>`).join("") + `</div>` : "";
+}
+function mediaRewardPreview() {
+  const v = $("#mViews").value, tier = mTier(v), el = $("#mReward");
+  el.classList.toggle("on", !!tier);
+  el.textContent = tier ? t("m_reward_val", rub(tier.amount), Number(v).toLocaleString(locale())) : t("m_reward_min", mMin().toLocaleString(locale()));
+}
+$("#mViews").addEventListener("input", mediaRewardPreview);
+$("#screen-media").addEventListener("click", e => {
+  const b = e.target.closest("[data-mm]"); if (!b) return;
+  if (b.dataset.mm === "chat") mediaChatOpen(mUid(), false);
+  else if (b.dataset.mm === "review") openTg(REVIEWS);
+});
+$("#mediaPromo").onclick = () => showTab("media");
+$("#mediaItem").onclick = () => showTab("media");
+$("#mHeroLogo").src = $("#logoImg").src;
+
+$("#mSubmit").onclick = async () => {
+  const R = mRaw(), uid = mUid(), err = $("#mErr"), btn = $("#mSubmit"); err.textContent = "";
+  if (!uid) return void (err.textContent = t("m_e_tg"));
+  if (!R) return void (err.textContent = t("no_db"));
+  const tiktok = $("#mTiktok").value.trim().replace(/^@/, ""), views = Number($("#mViews").value);
+  const bank = $("#mBank").value.trim(), card = $("#mCard").value.replace(/\s+/g, ""), tier = mTier(views);
+  let u;
+  try {
+    u = new URL($("#mVideo").value.trim());
+    if (u.protocol !== "https:" || !/^(www\.|m\.|vm\.|vt\.)?tiktok\.com$/i.test(u.hostname) || u.username || u.password) throw 0;
+  } catch { return void (err.textContent = t("m_e_video")); }
+  if (!/^[A-Za-z0-9._]{2,30}$/.test(tiktok)) return void (err.textContent = t("m_e_user"));
+  if (!Number.isSafeInteger(views) || !tier) return void (err.textContent = t("m_e_views", mMin().toLocaleString(locale())));
+  if (card && !/^\d{12,19}$/.test(card)) return void (err.textContent = t("m_e_card"));
+  if (card && !bank) return void (err.textContent = t("m_e_bank"));
+  const vkey = (u.hostname.replace(/^(www|m)\./i, "") + u.pathname.replace(/\/+$/, "")).toLowerCase().replace(/[.#$\[\]\/]/g, "_").slice(0, 300);
+  btn.disabled = true; btn.textContent = t("m_sending");
+  try {
+    const [ban, mine, dup] = await Promise.all([R.get(R.r("media/bans/" + uid)), R.get(R.r("media/latest/" + uid)), R.get(R.r("media/videos/" + vkey))]);
+    if (ban.val()?.active) throw new Error(t("m_e_ban"));
+    if (mine.val()?.status === "pending") throw new Error(t("m_e_pending"));
+    if (dup.exists()) throw new Error(t("m_e_dup"));
+    const id = R.push(R.r("media/apps")).key, ts = Date.now();
+    const name = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ") || tgUser.username || String(uid);
+    const note = t("m_n_sent", tiktok, views.toLocaleString(locale()), rub(tier.amount));
+    const { p } = mediaMsgPatch(R, uid, { role: "system", text: note, ts }, note, false);
+    Object.assign(p, {
+      ["media/apps/" + id]: { uid, name, username: tgUser.username || "", tiktok, video: u.href, vkey, views, amount: tier.amount, status: "pending", ts },
+      ["media/videos/" + vkey]: id,
+      ["media/uapps/" + uid + "/" + id]: true,
+      ["media/latest/" + uid]: { status: "pending", applicationId: id, amount: tier.amount, ts },
+      ["media/chatIndex/" + uid + "/name"]: name, ["media/chatIndex/" + uid + "/username"]: tgUser.username || ""
+    });
+    if (bank || card) p["media/private/" + id] = { uid, bank: bank || null, card: card || null };
+    await R.update(R.root, p);
+    ["#mTiktok", "#mVideo", "#mViews", "#mBank", "#mCard"].forEach(s => { $(s).value = ""; });
+    toast(t("m_sent")); fb("event", "media_apply", { value: tier.amount, currency: "RUB" });
+    mediaChatOpen(uid, false);
+  } catch (e) { err.textContent = e.message || t("err"); }
+  btn.disabled = false; btn.textContent = t("m_send");
+};
+
+/* ── чат ── */
+function mediaMsgPatch(R, T, msg, preview, fromAdmin) {
+  const mid = R.push(R.r("media/chats/" + T + "/messages")).key, p = {}, pv = preview.slice(0, 140);
+  p[`media/chats/${T}/messages/${mid}`] = msg;
+  p[`media/chats/${T}/meta/lastMessage`] = pv; p[`media/chats/${T}/meta/updatedAt`] = msg.ts;
+  p[`media/chats/${T}/meta/${fromAdmin ? "userUnread" : "adminUnread"}`] = true;
+  p[`media/chatIndex/${T}/lastMessage`] = pv; p[`media/chatIndex/${T}/updatedAt`] = msg.ts; p[`media/chatIndex/${T}/adminUnread`] = !fromAdmin;
+  return { mid, p };
+}
+function mediaChatOpen(T, asAdmin) {
+  const R = mRaw(); if (!R) return toast(t("no_db"));
+  if (!T) return;
+  mediaChatClose();
+  const c = MEDIA.chat = { T, asAdmin, rows: [], offs: [], meta: {}, painted: false };
+  $("#mChat").hidden = false; document.body.style.overflow = "hidden";
+  const nm = MEDIA.index[T]?.name || "ID " + T;
+  $("#mcTitle").textContent = asAdmin ? nm : t("m_chat_admin");
+  $("#mcAv").textContent = asAdmin ? Array.from(nm)[0].toUpperCase() : "F";
+  $("#mcSub").textContent = asAdmin ? (MEDIA.index[T]?.username ? "@" + MEDIA.index[T].username + " · " : "") + "ID " + T : t("m_chat_sub");
+  $("#mcMsgs").innerHTML = `<div class="skel"></div>`;
+  c.offs.push(R.onValue(R.query(R.r("media/chats/" + T + "/messages"), R.limitToLast(150)), s => {
+    if (MEDIA.chat !== c) return;
+    c.rows = []; s.forEach(x => c.rows.push({ id: x.key, ...(x.val() || {}) }));
+    mediaChatPaint(); mediaChatMarkRead();
+  }, () => { if (MEDIA.chat === c) $("#mcMsgs").innerHTML = `<div class="mc-empty">${t("no_db")}</div>`; }));
+  c.offs.push(R.onValue(R.r("media/chats/" + T + "/meta"), s => { c.meta = s.val() || {}; mediaChatMarkRead(); }, () => {}));
+  fb("event", "media_chat_open");
+}
+function mediaChatClose() {
+  const c = MEDIA.chat; if (!c) return;
+  c.offs.forEach(f => f()); MEDIA.chat = null;
+  $("#mChat").hidden = true; document.body.style.overflow = "";
+  $("#mcText").value = ""; $("#mcText").style.height = "auto"; mediaClearFile();
+}
+window.mediaChatIsOpen = () => !!MEDIA.chat;
+function mediaChatMarkRead() {
+  const c = MEDIA.chat, R = mRaw(); if (!c || !R) return;
+  const flag = c.asAdmin ? "adminUnread" : "userUnread";
+  if (!c.meta[flag]) return;
+  const p = { [`media/chats/${c.T}/meta/${flag}`]: false };
+  if (c.asAdmin && MEDIA.index[c.T]) p[`media/chatIndex/${c.T}/adminUnread`] = false;
+  R.update(R.root, p).catch(() => {});
+}
+const PHOTO_CACHE = {};
+function mediaChatPaint() {
+  const c = MEDIA.chat, box = $("#mcMsgs"); if (!c) return;
+  if (!c.rows.length) { box.innerHTML = `<div class="mc-empty"><div class="big">${ico("chat", 28)}</div><b style="color:var(--text)">${t("m_chat_empty_t")}</b><br>${t("m_chat_empty_p")}</div>`; return; }
+  const near = box.scrollHeight - box.scrollTop - box.clientHeight < 160; let day = "";
+  box.innerHTML = c.rows.map(m => {
+    const d = m.ts ? mDay(m.ts) : "", sep = d && d !== day ? (day = d, `<div class="mc-day"><span>${esc(d)}</span></div>`) : "";
+    if (m.role === "system") return sep + `<div class="mc-sys">${esc(m.text || "")}</div>`;
+    const mine = m.role === (c.asAdmin ? "admin" : "user");
+    return `${sep}<div class="mc-b ${mine ? "mine" : ""} ${m.kind === "notice" ? "notice" : ""}">${m.photo ? `<img class="mc-ph" data-ph="${esc(m.id)}" alt="">` : ""}` +
+      `${m.text ? `<div class="mc-tx">${esc(m.text)}</div>` : ""}<div class="mc-meta">${m.role === "admin" && !mine ? `<span>${t("m_admin")}</span>` : ""}<time>${m.ts ? mTime(m.ts) : ""}</time></div></div>`;
+  }).join("");
+  const R = mRaw();
+  $$("img[data-ph]", box).forEach(img => {
+    const id = img.dataset.ph;
+    if (PHOTO_CACHE[id]) img.src = PHOTO_CACHE[id];
+    else R.get(R.r("media/photos/" + id)).then(s => { const v = s.val(); if (v) { PHOTO_CACHE[id] = v; img.src = v; } }).catch(() => {});
+  });
+  if (!c.painted || near) box.scrollTop = box.scrollHeight;
+  c.painted = true;
+}
+function mediaClearFile() {
+  MEDIA.file = null; $("#mcFile").value = ""; $("#mcPrev").hidden = true;
+  const i = $("#mcPrevImg"); if (i.src.startsWith("blob:")) URL.revokeObjectURL(i.src); i.removeAttribute("src");
+}
+$("#mcBack").onclick = mediaChatClose;
+$("#mcAttach").onclick = () => $("#mcFile").click();
+$("#mcPrevX").onclick = mediaClearFile;
+$("#mcFile").onchange = () => {
+  const f = $("#mcFile").files?.[0]; if (!f) return mediaClearFile();
+  if (!f.type.startsWith("image/") || f.size > 8 * 1024 * 1024) { mediaClearFile(); return toast(t("m_img_err")); }
+  MEDIA.file = f; $("#mcPrevImg").src = URL.createObjectURL(f); $("#mcPrev").hidden = false;
+};
+$("#mcText").addEventListener("input", e => { e.target.style.height = "auto"; e.target.style.height = Math.min(e.target.scrollHeight, 112) + "px"; });
+$("#mcText").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !("ontouchstart" in window)) { e.preventDefault(); mediaChatSend(); } });
+$("#mcSend").onclick = () => mediaChatSend();
+$("#mcMsgs").addEventListener("click", e => {
+  const img = e.target.closest("img.mc-ph"); if (!img || !img.src) return;
+  $("#mLightImg").src = img.src; $("#mLight").hidden = false;
+});
+$("#mLight").onclick = () => { $("#mLight").hidden = true; };
+async function mediaChatSend() {
+  const c = MEDIA.chat, R = mRaw(); if (!c || !R || MEDIA.busy) return;
+  const text = $("#mcText").value.trim(), file = MEDIA.file;
+  if (!text && !file) return;
+  const btn = $("#mcSend"); MEDIA.busy = true; btn.disabled = true;
+  try {
+    const ts = Date.now(), msg = { role: c.asAdmin ? "admin" : "user", ts };
+    if (text) msg.text = text;
+    if (file) msg.photo = true;
+    const { mid, p } = mediaMsgPatch(R, c.T, msg, text || t("m_photo"), c.asAdmin);
+    if (file) p["media/photos/" + mid] = await fileToDataUrl(file, 1024);
+    if (!c.asAdmin) { p[`media/chatIndex/${c.T}/name`] = MEDIA.index[c.T]?.name || [tgUser?.first_name, tgUser?.last_name].filter(Boolean).join(" ") || String(c.T); p[`media/chatIndex/${c.T}/username`] = tgUser?.username || ""; }
+    await R.update(R.root, p);
+    $("#mcText").value = ""; $("#mcText").style.height = "auto"; mediaClearFile();
+  } catch (e) { toast(e.message || t("err")); }
+  MEDIA.busy = false; btn.disabled = false;
+}
+
+/* ── админка Media ── */
+async function mediaAdminRender(body) {
+  const R = mRaw(); if (!R) throw new Error(t("no_db"));
+  const apps = Object.entries(MEDIA.adminApps).map(([id, o]) => ({ ...o, id })).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+  const paid = apps.filter(a => a.status === "paid"), pend = apps.filter(a => a.status === "pending");
+  const view = MEDIA.adminView;
+  const seg = `<div class="segment" style="margin-top:4px">${["pending", "all", "chats"].map(v => `<button data-m="view" data-id="${v}" class="${v === view ? "on" : ""}">${t("m_a_" + v)}</button>`).join("")}</div>`;
+  let list = "";
+  if (view === "chats") {
+    const rows = Object.entries(MEDIA.index).map(([u, m]) => ({ u, ...m })).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+    list = rows.length ? rows.map((r, i) => `<div class="card promo reveal" style="--i:${i}" data-m="chat" data-id="${esc(r.u)}">
+      <div class="avatar sm ${r.adminUnread ? "hasdot" : ""}">${esc(Array.from(r.name || "?")[0].toUpperCase())}</div>
+      <div style="flex:1;min-width:0"><div class="t" style="font-size:16px">${esc(r.name || "ID " + r.u)}</div>
+        <div class="s" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.lastMessage || "")}</div></div>
+      <span class="hint">${r.updatedAt ? mTime(r.updatedAt) : ""}</span></div>`).join("") : `<div class="card empty"><h3>${t("m_a_nochats")}</h3></div>`;
+  } else {
+    const rows = view === "pending" ? pend : apps.slice(0, 60), priv = {};
+    await Promise.all(rows.filter(a => a.status === "pending").map(async a => { try { priv[a.id] = (await R.get(R.r("media/private/" + a.id))).val() || {}; } catch { priv[a.id] = {}; } }));
+    list = rows.length ? rows.map((a, i) => {
+      const unread = MEDIA.index[a.uid]?.adminUnread, pv = priv[a.id];
+      return `<div class="card reveal" style="--i:${i}">
+        <div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><div style="font-weight:500">@${esc(a.tiktok)}</div><span class="badge ${mStatusCls(a.status)}">${mStatusTxt(a.status)}</span></div>
+        <div class="mmeta">${esc(a.name || "")}${a.username ? " · @" + esc(a.username) : ""} · ID ${esc(a.uid)}<br>
+          <b>${Number(a.views).toLocaleString(locale())}</b> · <b>${rub(a.amount)}</b> · ${a.ts ? mDate(a.ts) : ""}
+          ${pv ? `<br>${t("m_a_bank")}: ${esc(pv.bank || t("m_a_no"))}<br>${t("m_a_card")}: ${esc(pv.card || t("m_a_no"))}` : ""}${a.reason ? `<br>${esc(t("m_reason", a.reason))}` : ""}</div>
+        <div class="acts">
+          <button class="btn sm outline" data-m="link" data-id="${a.id}">${ico("ext", 16)}${t("m_a_link")}</button>
+          <button class="btn sm outline ${unread ? "hasdot" : ""}" data-m="chat" data-id="${esc(a.uid)}">${ico("chat", 16)}${t("m_a_chat")}</button>
+          ${a.status === "pending" ? `<button class="btn sm" data-m="paid" data-id="${a.id}">${ico("check", 16)}${t("m_a_pay", rub(a.amount))}</button>
+            <button class="btn sm danger" data-m="reject" data-id="${a.id}">${t("m_a_reject")}</button>
+            <button class="btn sm danger" data-m="ban" data-id="${a.id}">${t("m_a_ban")}</button>` : ""}
+          ${a.status === "banned" ? `<button class="btn sm outline" data-m="unban" data-id="${a.id}">${t("m_a_unban")}</button>` : ""}
+        </div></div>`;
+    }).join("") : `<div class="card empty"><h3>${t("m_a_none")}</h3></div>`;
+  }
+  if (S.adminTab !== "media") return;
+  body.innerHTML = `<div class="card reveal"><div class="stats3" style="margin-top:0">
+      <div class="stat"><b>${pend.length}</b><span>${t("m_a_pend_n")}</span></div><div class="stat"><b>${paid.length}</b><span>${t("m_a_paid_n")}</span></div>
+      <div class="stat"><b>${rub(paid.reduce((s, a) => s + (+a.amount || 0), 0))}</b><span>${t("m_a_sum")}</span></div></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div class="hint">${mTiers().map(x => x.min.toLocaleString(locale()) + "+ = " + rub(x.amount)).join(" · ")}</div>
+      <button class="btn sm outline" data-m="tiers">${t("m_a_edit")}</button></div></div>${seg}${list}`;
+}
+$("#adminBody").addEventListener("click", e => {
+  const b = e.target.closest("[data-m]"); if (!b) return;
+  const k = b.dataset.m, id = b.dataset.id, R = mRaw();
+  if (k === "view") { MEDIA.adminView = id; renderAdmin(); }
+  else if (k === "chat") mediaChatOpen(id, true);
+  else if (k === "link") { const a = MEDIA.adminApps[id]; if (a?.video) openTg(a.video); }
+  else if (k === "tiers") openSheet(t("m_a_tiers_t"), [{ k: "v", label: t("m_a_tiers_l"), type: "textarea", rows: 5,
+      value: mTiers().map(x => x.min + "=" + x.amount).join("\n") }], async v => {
+    const arr = [...v.v.matchAll(/(\d+)\s*[=:\-\s]\s*(\d+)/g)].map(m => ({ min: +m[1], amount: +m[2] })).filter(x => x.min > 0);
+    if (!arr.length) throw new Error(t("m_a_tiers_err"));
+    await R.set(R.r("media/config/tiers"), arr); toast(t("m_a_saved"));
+  });
+  else if (k === "paid") mediaDecide(id, "paid");
+  else if (k === "reject") openSheet(t("m_a_reject_t"), [{ k: "reason", label: t("m_a_reason_l"), type: "textarea", rows: 3 }], v => mediaDecide(id, "rejected", v.reason.trim()));
+  else if (k === "ban") openSheet(t("m_a_ban_t"), [{ k: "reason", label: t("m_a_reason_l"), type: "textarea", rows: 3 }], v => mediaDecide(id, "banned", v.reason.trim()));
+  else if (k === "unban") mediaUnban(id);
+});
+async function mediaDecide(id, status, reason = "") {
+  const R = mRaw(), o = MEDIA.adminApps[id]; if (!R || !isAdmin() || !o?.uid) return;
+  const run = async () => {
+    try {
+      if ((await R.get(R.r("media/apps/" + id + "/status"))).val() !== "pending") return toast(t("m_a_gone"));
+      const now = Date.now(), A = "media/apps/" + id + "/";
+      const text = status === "paid" ? `Заявка рассмотрена: выплата ${rub(o.amount)} отправлена. Спасибо за ролик! Ждём новые видео.`
+        : status === "rejected" ? `Заявка не одобрена.${reason ? " Причина: " + reason : " Можно исправить данные и подать новую."}`
+        : `Заявка отклонена, подача новых заявок закрыта.${reason ? " Причина: " + reason : ""}`;
+      const { p } = mediaMsgPatch(R, o.uid, { role: "admin", kind: "notice", text, ts: now }, text, true);
+      Object.assign(p, { [A + "status"]: status, [A + "reviewedAt"]: now, [A + "reason"]: reason || null,
+        ["media/latest/" + o.uid]: { status, applicationId: id, amount: o.amount, reason: reason || null, ts: now } });
+      if (status === "paid") p[A + "paidAt"] = now;
+      if (status === "rejected" && o.vkey) p["media/videos/" + o.vkey] = null;
+      if (status === "banned") p["media/bans/" + o.uid] = { active: true, reason: reason || "—", ts: now };
+      await R.update(R.root, p); toast(t("m_a_done"));
+    } catch (e) { toast(e.message || t("err")); }
+  };
+  if (status === "paid") return confirmDlg(t("m_a_c_paid", rub(o.amount)), run);
+  await run();
+}
+async function mediaUnban(id) {
+  const R = mRaw(), o = MEDIA.adminApps[id]; if (!R || !isAdmin() || !o?.uid) return;
+  try {
+    const p = { ["media/bans/" + o.uid]: null };
+    if ((await R.get(R.r("media/latest/" + o.uid + "/status"))).val() === "banned") p["media/latest/" + o.uid] = null;
+    await R.update(R.root, p); toast(t("m_a_done"));
+  } catch (e) { toast(e.message || t("err")); }
+}
+
 /* ───────── старт ───────── */
 $("#heroLogo").src = $("#logoImg").src;
 $("#fav").href = $("#logoImg").src;
@@ -1215,6 +1770,7 @@ fb("event", "app_open", { lang: LANG });
 function onFbReady() {
   if (!window.FB?.ready) return;
   fb("event", "app_open", { lang: LANG });
+  mediaStart();
   if (!PREFS.lang) fb("getPrefs")?.then(p => { // первый запуск на этом устройстве — берём язык/тему из облака
     if (!p) return;
     if (["auto", "light", "dark"].includes(p.theme)) { S.theme = p.theme; applyTheme(); }
