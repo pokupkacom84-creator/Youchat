@@ -537,7 +537,13 @@ window.dispatchEvent(new Event("fb-ready"));
 const tg = window.Telegram?.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
 const tgUser = tg?.initDataUnsafe?.user || null;
-const API_BASE = ""; // если index.html лежит на другом хосте — впиши сюда https-адрес, где запущен main.py
+// адрес сервера main.py приходит в ?api=... (бот сам добавляет его в ссылку на приложение) и запоминается
+let API_BASE = "";
+try {
+  const a = new URLSearchParams(location.search).get("api");
+  if (a && /^https?:\/\//.test(a)) { API_BASE = a.replace(/\/+$/, ""); localStorage.setItem("flux_api", API_BASE); }
+  else API_BASE = localStorage.getItem("flux_api") || "";
+} catch {}
 
 const ADMIN_ID = 8679381428;
 const PAY = { card: "5599002133562019", gram: "UQBVnTgy5FoMY05c64GV0DHQ2HW2aCtrjBRxws8FwMLXTqoA" };
@@ -571,6 +577,7 @@ ru: {
   custom_ph: "Например, 23", custom_hint: "От 7 до 180 дней. Чем дольше, тем ниже цена дня.",
   use_bal: "Списать с баланса ({0} ₽)", pay_note: "Оплата и доступ выдаются через бота.", total: "Итого", total_val: "{0} ₽ за {1}", buy: "Оформить подписку",
   profile: "Профиль", guest: "Гость", open_tg: "Откройте из Telegram", user_default: "Пользователь",
+  ref_offline: "Сервер не подключён — реферальная система работает только при запущенном main.py. Открой приложение кнопкой из бота.",
   ref_title: "Рефералы", ref_hint: "С каждой оплаченной покупки друга — {0}% на твой баланс. Баланс можно списать при оформлении.",
   friends: "друзей", earned: "заработано", balance: "баланс", copy: "Копировать", share: "Поделиться", copied: "Ссылка скопирована", share_text: "Заходи в Flux",
   ref_friends: "Твои друзья", ref_none: "Пока никого. Отправь ссылку — друзья появятся здесь.", ref_invited: "Ты пришёл по приглашению друга.",
@@ -612,6 +619,7 @@ en: {
   custom_ph: "e.g. 23", custom_hint: "From 7 to 180 days. The longer, the lower the daily price.",
   use_bal: "Use balance ({0} ₽)", pay_note: "Payment and delivery go through the bot.", total: "Total", total_val: "{0} ₽ for {1}", buy: "Subscribe",
   profile: "Profile", guest: "Guest", open_tg: "Open from Telegram", user_default: "User",
+  ref_offline: "Server not connected — referrals only work while main.py is running. Open the app with the button from the bot.",
   ref_title: "Referrals", ref_hint: "Get {0}% of every paid purchase your friend makes to your balance. You can spend it at checkout.",
   friends: "friends", earned: "earned", balance: "balance", copy: "Copy", share: "Share", copied: "Link copied", share_text: "Join Flux",
   ref_friends: "Your friends", ref_none: "No one yet. Share your link — friends will show up here.", ref_invited: "You joined via a friend's invitation.",
@@ -917,7 +925,7 @@ function renderProfile() {
   countTo($("#stEarned"), S.me.ref_earned, v => v + " ₽");
   countTo($("#stBalance"), S.me.balance, v => v + " ₽");
   $("#refLink").value = S.me.ref_link;
-  $("#refHint").textContent = t("ref_hint", S.me.ref_percent);
+  $("#refHint").textContent = LOCAL ? t("ref_offline") : t("ref_hint", S.me.ref_percent);
   const inv = $("#refInvited");
   inv.style.display = S.me.invited_by ? "block" : "none"; inv.textContent = t("ref_invited");
   $("#friendsList").innerHTML = S.friends.length ? S.friends.map((f, i) => `
