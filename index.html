@@ -1263,6 +1263,7 @@ async function renderAdmin() {
         </div>
 `;
       await reviewsAdmin(body);
+      liveAdmin(body);
     }
   } catch (e) { body.innerHTML = `<div class="card empty"><h3>${t("err")}</h3><p>${esc(e.message)}</p></div>`; }
 }
@@ -1582,7 +1583,7 @@ const mStatusCls = s => s === "paid" ? "done" : (s === "rejected" || s === "bann
 const mStatusTxt = s => t("m_s_" + s);
 
 /* ── уведомления ── */
-const N = { msgs: [], orders: [], items: [], known: null, ready: false };
+const N = { news: [], msgs: [], orders: [], items: [], known: null, ready: false };
 const nt = (ru, en) => LANG === "ru" ? ru : en;
 const nSeen = () => { try { return new Set(JSON.parse(localStorage.getItem("flux_seen_" + mUid()) || "[]")); } catch { return N.mem || new Set(); } };
 function nMark(ids) {
@@ -1591,6 +1592,7 @@ function nMark(ids) {
 }
 function notifItems() {
   const out = [];
+  N.news.forEach(x => out.push({ id: "b:" + x.id, title: nt("Объявление", "Announcement"), text: x.text, ts: x.ts, tab: "home" }));
   N.msgs.filter(m => m.role === "admin").forEach(m => out.push({ id: "m:" + m.id, title: nt("Сообщение от администрации", "Message from admin"), text: m.text || t("m_photo"), ts: m.ts, chat: mUid() }));
   S.orders.filter(o => o.status !== "pending").forEach(o => out.push({ id: "o:" + o.id + ":" + o.status, title: nt("Заказ #", "Order #") + o.id + " · " + (STATUS()[o.status] || o.status), text: o.product_name, ts: o.created * 1000, tab: "profile" }));
   if (isAdmin()) {
@@ -1631,6 +1633,55 @@ $("#nList").onclick = e => {
   if (i.sub) S.adminTab = i.sub;
   showTab(i.tab);
 };
+
+/* ── рассылка и техработы ── */
+const LIVE = { m: {} };
+function maintPaint() {
+  let el = $("#maint");
+  if (!LIVE.m.on || isAdmin()) return el?.remove();
+  if (!el) {
+    el = document.createElement("div"); el.id = "maint";
+    el.style.cssText = "position:fixed;inset:0;z-index:9999;background:var(--bg);color:var(--text);display:grid;place-content:center;text-align:center;padding:32px";
+    document.body.appendChild(el);
+  }
+  el.innerHTML = `<h2>${nt("Технические работы", "Maintenance")}</h2><p style="margin-top:10px">${esc(LIVE.m.text || nt("Скоро вернёмся", "We'll be back soon"))}</p>`;
+}
+async function liveStart() {
+  try { await getDb(); } catch { return; }
+  const R = mRaw();
+  R.onValue(R.r("shop/maintenance"), s => { LIVE.m = s.val() || {}; maintPaint(); }, () => {});
+  R.onValue(R.query(R.r("shop/news"), R.limitToLast(10)), s => {
+    N.news = []; s.forEach(x => { N.news.push({ id: x.key, ...x.val() }); });
+    notifPaint();
+  }, () => {});
+}
+function liveAdmin(body) {
+  const el = document.createElement("div"); el.className = "card";
+  el.innerHTML = `<b>Рассылка (в уведомления приложения)</b>
+    <div class="field" style="margin-top:8px"><textarea rows="3" maxlength="500" data-msg placeholder="Текст объявления"></textarea></div>
+    <button class="btn sm" data-send>Отправить всем</button>
+    ${N.news.map(x => `<div class="sub-item"><div style="flex:1">${esc(x.text)}</div><button class="btn sm outline" data-del="${x.id}">Удалить</button></div>`).join("")}
+    <b style="display:block;margin-top:18px">Техработы: ${LIVE.m.on ? "включены" : "выключены"}</b>
+    <div class="field" style="margin-top:8px"><input data-mt placeholder="Сообщение пользователям" value="${esc(LIVE.m.text || "")}"></div>
+    <button class="btn sm outline" data-toggle>${LIVE.m.on ? "Выключить" : "Включить"}</button>`;
+  body.appendChild(el);
+  el.onclick = async e => {
+    const b = e.target.closest("button"); if (!b || !isAdmin()) return;
+    b.disabled = true;
+    try {
+      const db = await getDb();
+      if (b.dataset.del) await db.remove("shop/news/" + b.dataset.del);
+      else if ("send" in b.dataset) {
+        const text = $("[data-msg]", el).value.trim();
+        if (!text) { b.disabled = false; return toast("Напиши текст"); }
+        await db.set("shop/news/" + Date.now(), { text, ts: Date.now() });
+        toast("Отправлено");
+      } else await db.set("shop/maintenance", { on: !LIVE.m.on, text: $("[data-mt]", el).value.trim() });
+      renderAdmin();
+    } catch (err) { toast(err.message); b.disabled = false; }
+  };
+}
+liveStart();
 
 /* ── подписки Firebase ── */
 function mediaStart() {
