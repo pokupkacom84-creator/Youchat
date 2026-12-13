@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nova</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   :root {
     --bg: #121216; --surface: #1f1f25; --surface2: #2b2b34;
@@ -18,13 +17,13 @@
   svg { display: block; flex-shrink: 0; }
   #app { display: flex; flex-direction: column; height: 100%; }
 
-  /* Верхняя панель */
   .topbar { display: flex; align-items: center; gap: 14px;
     padding: calc(env(safe-area-inset-top, 0px) + 12px) 16px 10px; min-height: 56px; }
   .iconbtn { width: 40px; height: 40px; border: 0; background: none; color: var(--text);
     display: grid; place-items: center; border-radius: 50%; cursor: pointer; }
   .iconbtn:active { background: var(--surface); }
   .topbar .title { flex: 1; font-size: 20px; font-weight: 500; }
+
   .brandrow { display: flex; align-items: center; justify-content: space-between; padding: 6px 16px 0; }
   .brand { display: flex; align-items: center; gap: 12px; font-size: 22px; font-weight: 500; }
   .brand .logo { width: 56px; height: 56px; border-radius: 16px; background: #0c0c10;
@@ -51,11 +50,9 @@
   .btn:active { transform: scale(.97); }
   .btn.outline { background: none; color: var(--accent); box-shadow: inset 0 0 0 1px var(--surface2); }
   .btn.block { width: 100%; justify-content: center; }
-  .btn.ghost { background: var(--surface2); color: var(--text); }
 
   .item { display: flex; align-items: center; gap: 14px; background: var(--surface);
-    border-radius: var(--radius); padding: 16px; margin-bottom: 12px; cursor: pointer;
-    box-shadow: inset 0 0 0 1px transparent; transition: box-shadow .15s; }
+    border-radius: var(--radius); padding: 16px; margin-bottom: 12px; cursor: pointer; }
   .item:active { box-shadow: inset 0 0 0 1px var(--surface2); }
   .item .info { flex: 1; min-width: 0; }
   .item .name { font-size: 17px; font-weight: 500; }
@@ -102,7 +99,6 @@
   .user { display: flex; align-items: center; gap: 14px; }
   .avatar { width: 56px; height: 56px; border-radius: 50%; background: var(--surface2);
     display: grid; place-items: center; font-size: 22px; font-weight: 500; overflow: hidden; flex-shrink: 0; }
-  .avatar img { width: 100%; height: 100%; object-fit: cover; }
   .user .n { font-size: 19px; font-weight: 500; }
   .user .u { color: var(--muted); font-size: 14px; margin-top: 2px; }
 
@@ -123,7 +119,6 @@
   .list-item:last-child { border-bottom: 0; }
   .list-item .arr { margin-left: auto; color: var(--muted); }
 
-  /* Нижняя навигация */
   .nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--nav);
     display: flex; padding: 8px 8px calc(env(safe-area-inset-bottom, 0px) + 8px);
     border-top: 1px solid var(--surface2); }
@@ -141,7 +136,6 @@
 </head>
 <body>
 
-<!-- Иконки (SVG) -->
 <svg width="0" height="0" style="position:absolute">
   <defs>
     <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -152,7 +146,8 @@
     <symbol id="i-store" viewBox="0 0 24 24"><path d="M4 9h16l-1-5H5zM5 9v11h14V9M9 20v-6h6v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
     <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
     <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M5 15c-1 1-1.5 3.5-1.5 5 1.5 0 4-.5 5-1.5M14 4c3-1 5 0 6 1 1 1 2 3 1 6l-6 6-5-5zM9 11l4 4M14.5 9.5a1.5 1.5 0 1 0 0-.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 10a4 4 0 0 1 0 8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
     <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 9h8M8 12h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
     <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.2 4.1 1 5.8L12 17l-5.3 2.6 1-5.8-4.2-4.1 5.9-.9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
     <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M11 12l9-9M16 7l2 2M14 9l2 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
@@ -160,18 +155,15 @@
     <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
     <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v5M12 8h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
     <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l4 4 10-10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-arrow-r" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-chevron-r" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 10a4 4 0 0 1 0 8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
-    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-cloud2" viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 10a4 4 0 0 1 0 8z" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
     <symbol id="i-logo" viewBox="0 0 24 24"><path d="M5 5h10l4 4-4 4H9l-4 4z" fill="none" stroke="#f4b6c8" stroke-width="2" stroke-linejoin="round"/></symbol>
   </defs>
 </svg>
 
 <div id="app">
   <div class="topbar">
-    <button class="iconbtn" id="closeBtn" aria-label="Закрыть"><svg width="24" height="24"><use href="#i-back"/></svg></button>
+    <button class="iconbtn" id="closeBtn" aria-label="Назад"><svg width="24" height="24"><use href="#i-back"/></svg></button>
     <div class="title" id="topTitle">Nova</div>
     <button class="iconbtn" aria-label="Меню"><svg width="24" height="24"><use href="#i-down"/></svg></button>
     <button class="iconbtn" aria-label="Ещё"><svg width="24" height="24"><use href="#i-more"/></svg></button>
@@ -210,19 +202,19 @@
 
       <div class="item" data-go="store" data-product="shield">
         <div class="chip a"><svg width="24" height="24"><use href="#i-shield"/></svg></div>
-        <div class="info"><div class="name">Shield</div><div class="desc">Безопасность, защита данных и отчёты в реальном времени</div></div>
+        <div class="info"><div class="name">Shield</div><div class="desc">Безопасность и защита данных</div></div>
         <div class="price">от 129 ₽</div>
       </div>
 
       <div class="item" data-go="store" data-product="cloud">
         <div class="chip b"><svg width="24" height="24"><use href="#i-cloud"/></svg></div>
-        <div class="info"><div class="name">Cloud</div><div class="desc">Облачное хранилище, синхронизация и резервные копии</div></div>
+        <div class="info"><div class="name">Cloud</div><div class="desc">Облачное хранилище и синхронизация</div></div>
         <div class="price">от 249 ₽</div>
       </div>
 
       <div class="item" data-go="store" data-product="bolt">
         <div class="chip c"><svg width="24" height="24"><use href="#i-bolt"/></svg></div>
-        <div class="info"><div class="name">Bolt</div><div class="desc">Быстрые уведомления и автоматизация задач</div></div>
+        <div class="info"><div class="name">Bolt</div><div class="desc">Уведомления и автоматизация</div></div>
         <div class="price">от 199 ₽</div>
       </div>
 
@@ -242,7 +234,7 @@
       <p class="sub">Выбери продукт и срок подписки.</p>
 
       <div class="segment" id="productSeg">
-        <button data-p="shield" class="on"><svg width="18" height="18" class="ck" style="display:none"><use href="#i-check"/></svg>Shield</button>
+        <button data-p="shield" class="on">Shield</button>
         <button data-p="cloud">Cloud</button>
         <button data-p="bolt">Bolt</button>
       </div>
@@ -272,10 +264,6 @@
         </div>
         <button class="btn block" id="buyBtn">Оформить подписку</button>
       </div>
-
-      <div class="card" style="padding:4px 20px">
-        <div class="list-item" data-go="profile" style="border:0"><svg width="20" height="20"><use href="#i-user"/></svg>Мой профиль<span class="arr"><svg width="18" height="18"><use href="#i-chevron-r"/></svg></span></div>
-      </div>
     </section>
 
     <!-- ПРОФИЛЬ -->
@@ -304,7 +292,6 @@
 
       <div class="card">
         <div style="font-size:20px;font-weight:500;margin-bottom:16px">Настройки</div>
-
         <div class="settings-block">
           <div class="settings-h"><svg width="22" height="22"><use href="#i-moon"/></svg>Оформление</div>
           <div class="segment" id="themeSeg" style="margin-bottom:0">
@@ -313,7 +300,6 @@
             <button data-theme="dark">Тёмное</button>
           </div>
         </div>
-
         <div class="settings-block">
           <div class="settings-h"><svg width="22" height="22"><use href="#i-globe"/></svg>Язык</div>
           <div class="segment" id="langSeg" style="margin-bottom:0">
@@ -340,14 +326,10 @@
 </div>
 
 <script>
-/* ---------- Telegram WebApp ---------- */
 const tg = window.Telegram?.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
 const tgUser = tg?.initDataUnsafe?.user || null;
-/* initDataUnsafe можно подделать. Для реальной выдачи доступа отправляйте
-   tg.initData на сервер и проверяйте подпись HMAC по токену бота. */
 
-/* ---------- Данные (замените на свои) ---------- */
 const PRODUCTS = {
   shield: { name: "Shield", icon: "i-shield", cls: "a", desc: "Безопасность и защита данных",
     plans: [{days:7,price:129},{days:15,price:235},{days:30,price:400}] },
@@ -356,9 +338,8 @@ const PRODUCTS = {
   bolt:   { name: "Bolt",   icon: "i-bolt",   cls: "c", desc: "Уведомления и автоматизация",
     plans: [{days:7,price:199},{days:15,price:359},{days:30,price:610}] }
 };
-const state = { tab: "home", product: "shield", days: 7, subs: [], theme: "auto", lang: "ru" };
+const state = { product: "shield", days: 7, subs: [], theme: "auto" };
 
-/* ---------- Утилиты ---------- */
 const $  = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const icon = (id, size = 20) => `<svg width="${size}" height="${size}"><use href="#${id}"/></svg>`;
@@ -367,14 +348,11 @@ function toast(msg) {
   clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2000);
 }
 
-/* ---------- Навигация ---------- */
 const TITLES = { home: "Nova", store: "Магазин", profile: "Профиль" };
 function showTab(tab) {
-  state.tab = tab;
   $$(".screen").forEach(s => s.classList.toggle("active", s.id === "screen-" + tab));
   $$(".nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
   $("#topTitle").textContent = TITLES[tab];
-  $("#closeBtn").innerHTML = icon(tab === "home" ? "i-back" : "i-back", 24);
   $(".content").scrollTop = 0;
   if (tg) tg.BackButton[tab === "home" ? "hide" : "show"]();
 }
@@ -383,11 +361,10 @@ $$("[data-go]").forEach(el => el.onclick = () => {
   if (el.dataset.product) selectProduct(el.dataset.product);
   showTab(el.dataset.go);
 });
-$("#closeBtn").onclick = () => state.tab === "home" ? tg?.close?.() : showTab("home");
+$("#closeBtn").onclick = () => showTab("home");
 if (tg) tg.BackButton.onClick(() => showTab("home"));
 $("#refreshBtn").onclick = () => { renderUser(); toast("Обновлено"); };
 
-/* ---------- Магазин ---------- */
 function selectProduct(p) {
   state.product = p;
   const prod = PRODUCTS[p];
@@ -402,8 +379,9 @@ function selectProduct(p) {
 }
 function renderPlans() {
   const prod = PRODUCTS[state.product];
+  const custom = $("#customDays").value;
   $("#plans").innerHTML = prod.plans.map(pl => `
-    <div class="plan ${pl.days === state.days && !$("#customDays").value ? "on" : ""}" data-days="${pl.days}">
+    <div class="plan ${pl.days === state.days && !custom ? "on" : ""}" data-days="${pl.days}">
       <div class="d">${pl.days} дней</div>
       <div class="p">${pl.price} ₽</div>
     </div>`).join("");
@@ -432,19 +410,17 @@ $$("#productSeg button").forEach(b => b.onclick = () => selectProduct(b.dataset.
 
 $("#buyBtn").onclick = () => {
   const { days, price } = getPrice();
-  const sub = { id: Date.now(), product: PRODUCTS[state.product].name, days, price,
-    created: new Date().toLocaleDateString("ru-RU") };
   if (tg?.sendData) {
     tg.sendData(JSON.stringify({ action: "buy", product: state.product, days }));
     return;
   }
-  state.subs.push(sub);
+  state.subs.push({ product: PRODUCTS[state.product].name, days, price,
+    created: new Date().toLocaleDateString("ru-RU") });
   renderSubs();
   toast("Подписка оформлена (демо)");
   showTab("profile");
 };
 
-/* ---------- Профиль ---------- */
 function renderUser() {
   if (!tgUser) return;
   const name = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ");
@@ -454,7 +430,7 @@ function renderUser() {
   $("#userHandle").textContent = tgUser.username ? "@" + tgUser.username : "";
   $("#userId").textContent = "ID " + tgUser.id;
   [$("#avatar"), $("#miniAvatar")].forEach(av => {
-    av.innerHTML = tgUser.photo_url ? `<img src="${tgUser.photo_url}" alt="">` : letter;
+    av.innerHTML = tgUser.photo_url ? `<img src="${tgUser.photo_url}" alt="" style="width:100%;height:100%;object-fit:cover">` : letter;
   });
 }
 function renderSubs() {
@@ -476,9 +452,8 @@ $$("#themeSeg button").forEach(b => b.onclick = () => {
   applyTheme();
 });
 $$("#langSeg button").forEach(b => b.onclick = () => {
-  state.lang = b.dataset.lang;
   $$("#langSeg button").forEach(x => x.classList.toggle("on", x === b));
-  toast(state.lang === "ru" ? "Язык: русский" : "Language: English (демо)");
+  toast(b.dataset.lang === "ru" ? "Язык: русский" : "Language: English (демо)");
 });
 function applyTheme() {
   const dark = state.theme === "dark" || (state.theme === "auto" && tg?.colorScheme !== "light");
@@ -487,13 +462,12 @@ function applyTheme() {
     : { "--bg":"#f5f5f8", "--surface":"#ffffff", "--surface2":"#e4e4ea", "--text":"#17171c", "--muted":"#6b6b78", "--nav":"#ffffff" };
   Object.entries(v).forEach(([k, val]) => document.documentElement.style.setProperty(k, val));
 }
-const open = (url) => tg?.openTelegramLink ? tg.openTelegramLink(url) : window.open(url, "_blank");
+const openTg = (url) => tg?.openTelegramLink ? tg.openTelegramLink(url) : window.open(url, "_blank");
 const openExt = (url) => tg?.openLink ? tg.openLink(url) : window.open(url, "_blank");
-$("#channelBtn").onclick = $("#channelBtn2").onclick = () => open("https://t.me/your_channel");
+$("#channelBtn").onclick = $("#channelBtn2").onclick = () => openTg("https://t.me/your_channel");
 $("#reviewsBtn").onclick = $("#reviewsBtn2").onclick = () => openExt("https://your-site.example/reviews");
-$("#supportBtn").onclick = () => open("https://t.me/your_support");
+$("#supportBtn").onclick = () => openTg("https://t.me/your_support");
 
-/* ---------- Старт ---------- */
 renderUser();
 selectProduct("shield");
 renderSubs();
