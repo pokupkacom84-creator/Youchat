@@ -1017,10 +1017,9 @@ $("#buyBtn").onclick = async () => {
   if (!prod) return;
   const btn = $("#buyBtn"); btn.disabled = true;
   try {
-    const r = await api("/order", "POST", { product_id: prod.id, days });
+    // заказ создаётся только после «Отправить заявку»
     fb("event", "begin_checkout", { value: price, currency: "RUB", items: [{ item_id: String(prod.id), item_name: prod.name }] });
-    await load();
-    openPay(r, r.price);
+    openPay({ product_id: prod.id, days }, price);
   } catch (e) { toast(e.message); }
   btn.disabled = false;
 };
@@ -1302,14 +1301,15 @@ async function thumbOf(src) {
   return fileToDataUrl(await (await fetch(src)).blob(), 200, 0.85);
 }
 function openPay(r, due) {
-  const el = $("#sheet"), id = r.order_id;
+  const el = $("#sheet");
+  let id = r.order_id;
   const row = (title, v, raw) => `<div class="paybox">
     <div class="hint">${title}</div>
     <div style="display:flex;align-items:center;gap:10px;margin-top:4px">
       <div style="flex:1;font-weight:500;word-break:break-all">${v}</div>
       <button class="btn sm outline" data-copy="${raw}">${ico("copy", 16)}${t("copy_short")}</button>
     </div></div>`;
-  $(".sh-title", el).textContent = t("pay_title", id);
+  $(".sh-title", el).textContent = id ? t("pay_title", id) : nt("Оплата заказа", "Order payment");
   $(".sh-body", el).innerHTML = `
     <p class="hint" style="margin:6px 0 0">${t("pay_due", due)}</p>
     ${row(t("pay_card"), PAY.card.replace(/(\d{4})(?=\d)/g, "$1 "), PAY.card)}
@@ -1336,6 +1336,7 @@ function openPay(r, due) {
     save.disabled = true;
     try {
       const image = f ? await fileToDataUrl(f) : null;
+      if (!id) id = (await api("/order", "POST", { product_id: r.product_id, days: r.days })).order_id;
       await api(`/order/${id}/receipt`, "POST", { method, image });
       closeSheet(); await load(); showTab("profile"); toast(t("req_sent"));
       fb("event", "add_payment_info", { payment_type: method });
@@ -1352,6 +1353,8 @@ async function getDb() {
   return window.FB.db;
 }
 const vals = o => Object.values(o || {});
+// админ видит ожидающий заказ только после отправки заявки (или если он оплачен с баланса)
+const isSent = o => o.status !== "pending" || o.has_receipt || o.price - (o.paid_balance || 0) <= 0;
 async function fbApi(path, method, body) {
   const db = await getDb(), uid = tgUser?.id || 0, [p, qs] = path.split("?"), seg = p.split("/").filter(Boolean);
   const done = async v => { await db.touch(); return v; };
@@ -1388,7 +1391,7 @@ async function fbApi(path, method, body) {
     const k = seg[1];
     if (k === "orders") {
       const st = new URLSearchParams(qs || "").get("status");
-      const rows = vals(await db.get("shop/orders")).filter(o => !st || o.status === st).sort((a, b) => b.id - a.id);
+      const rows = vals(await db.get("shop/orders")).filter(o => !st || o.status === st).filter(isSent).sort((a, b) => b.id - a.id);
       await Promise.all(rows.map(async o => { if (o.has_receipt) o.receipt = (await db.get("shop/receipts/" + o.id))?.image || null; }));
       return { orders: rows };
     }
@@ -1397,7 +1400,7 @@ async function fbApi(path, method, body) {
       return {
         users: new Set(all.map(o => o.user_id)).size,
         orders_done: all.filter(o => o.status === "done").length,
-        pending: all.filter(o => o.status === "pending").length,
+        pending: all.filter(o => o.status === "pending" && isSent(o)).length,
         revenue: all.filter(o => o.status === "done").reduce((a, o) => a + o.price, 0)
       };
     }
