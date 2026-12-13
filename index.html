@@ -413,7 +413,7 @@
         <div style="display:flex;align-items:center;gap:10px;font-size:20px;font-weight:500">
           <svg width="24" height="24" style="color:var(--accent)"><use href="#i-users"/></svg><span data-i18n="ref_title"></span>
         </div>
-        <p class="hint" style="margin-top:8px" id="refHint"></p>
+        <p class="hint" style="margin-top:8px;white-space:pre-wrap;word-break:break-all" id="refHint"></p>
         <div class="stats3">
           <div class="stat"><b id="stFriends">0</b><span data-i18n="friends"></span></div>
           <div class="stat"><b id="stEarned">0 ₽</b><span data-i18n="earned"></span></div>
@@ -547,7 +547,7 @@ try {
 
 const ADMIN_ID = 8679381428;
 const PAY = { card: "5599002133562019", gram: "UQBVnTgy5FoMY05c64GV0DHQ2HW2aCtrjBRxws8FwMLXTqoA" };
-let LOCAL = false, BACKEND_OK = false; // LOCAL: сервера нет, данные в localStorage устройства
+let LOCAL = false, BACKEND_OK = false, DIAG = ""; // LOCAL: сервера нет, данные в localStorage устройства
 const isAdmin = () => !!(S.me?.is_admin || (tgUser && tgUser.id === ADMIN_ID));
 
 const S = { me: null, cats: [], prods: [], orders: [], friends: [], links: {}, cat: null, prod: null, days: 7,
@@ -577,7 +577,7 @@ ru: {
   custom_ph: "Например, 23", custom_hint: "От 7 до 180 дней. Чем дольше, тем ниже цена дня.",
   use_bal: "Списать с баланса ({0} ₽)", pay_note: "Оплата и доступ выдаются через бота.", total: "Итого", total_val: "{0} ₽ за {1}", buy: "Оформить подписку",
   profile: "Профиль", guest: "Гость", open_tg: "Откройте из Telegram", user_default: "Пользователь",
-  ref_offline: "Сервер не подключён — реферальная система работает только при запущенном main.py. Открой приложение кнопкой из бота.",
+  ref_offline_short: "Сервер не отвечает", ref_offline: "Приложение не достучалось до сервера main.py, поэтому рефералы недоступны. Нажми «Обновить» — оно попробует снова.",
   ref_title: "Рефералы", ref_hint: "С каждой оплаченной покупки друга — {0}% на твой баланс. Баланс можно списать при оформлении.",
   friends: "друзей", earned: "заработано", balance: "баланс", copy: "Копировать", share: "Поделиться", copied: "Ссылка скопирована", share_text: "Заходи в Flux",
   ref_friends: "Твои друзья", ref_none: "Пока никого. Отправь ссылку — друзья появятся здесь.", ref_invited: "Ты пришёл по приглашению друга.",
@@ -619,7 +619,7 @@ en: {
   custom_ph: "e.g. 23", custom_hint: "From 7 to 180 days. The longer, the lower the daily price.",
   use_bal: "Use balance ({0} ₽)", pay_note: "Payment and delivery go through the bot.", total: "Total", total_val: "{0} ₽ for {1}", buy: "Subscribe",
   profile: "Profile", guest: "Guest", open_tg: "Open from Telegram", user_default: "User",
-  ref_offline: "Server not connected — referrals only work while main.py is running. Open the app with the button from the bot.",
+  ref_offline_short: "Server unreachable", ref_offline: "The app couldn't reach the main.py server, so referrals are unavailable. Tap Refresh to retry.",
   ref_title: "Referrals", ref_hint: "Get {0}% of every paid purchase your friend makes to your balance. You can spend it at checkout.",
   friends: "friends", earned: "earned", balance: "balance", copy: "Copy", share: "Share", copied: "Link copied", share_text: "Join Flux",
   ref_friends: "Your friends", ref_none: "No one yet. Share your link — friends will show up here.", ref_invited: "You joined via a friend's invitation.",
@@ -745,11 +745,11 @@ async function api(path, method = "GET", body) {
         return data;
       }
       const html = /html/.test(r.headers.get("content-type") || "");
-      if (!BACKEND_OK && (r.status === 404 || r.status === 405 || html)) LOCAL = true; // сервера нет — тихо уходим в локальный режим
+      if (!BACKEND_OK && (r.status === 404 || r.status === 405 || html)) { LOCAL = true; DIAG = "HTTP " + r.status + (html ? " (вернулась html-страница, а не API)" : ""); } // сервера нет — тихо уходим в локальный режим
       else if (!r.ok) throw new Error(t("err") + " " + r.status);
       else return {};
     } catch (e) {
-      if (e instanceof TypeError && !BACKEND_OK) LOCAL = true; else throw e;
+      if (e instanceof TypeError && !BACKEND_OK) { LOCAL = true; DIAG = "нет связи: " + e.message; } else throw e;
     }
   }
   return localApi(path, method, body);
@@ -771,7 +771,7 @@ $("#refPromo").onclick = () => showTab("profile");
 if (tg) tg.BackButton.onClick(() => showTab("home"));
 $("#refreshBtn").onclick = async () => {
   const b = $("#refreshBtn"); b.classList.remove("spin"); void b.offsetWidth; b.classList.add("spin");
-  try { await load(); toast(t("refreshed")); } catch (e) { toast(e.message); }
+  try { LOCAL = false; await load(); toast(LOCAL ? t("ref_offline_short") : t("refreshed")); } catch (e) { toast(e.message); }
 };
 
 /* ───────── данные ───────── */
@@ -925,7 +925,7 @@ function renderProfile() {
   countTo($("#stEarned"), S.me.ref_earned, v => v + " ₽");
   countTo($("#stBalance"), S.me.balance, v => v + " ₽");
   $("#refLink").value = S.me.ref_link;
-  $("#refHint").textContent = LOCAL ? t("ref_offline") : t("ref_hint", S.me.ref_percent);
+  $("#refHint").textContent = LOCAL ? t("ref_offline") + "\n\nAPI: " + (API_BASE || "не задан (нет ?api= в ссылке)") + "\n" + DIAG : t("ref_hint", S.me.ref_percent);
   const inv = $("#refInvited");
   inv.style.display = S.me.invited_by ? "block" : "none"; inv.textContent = t("ref_invited");
   $("#friendsList").innerHTML = S.friends.length ? S.friends.map((f, i) => `
@@ -1322,7 +1322,7 @@ applyTheme();
 applyStatic();
 showTab("home");
 renderAll();
-load().catch(e => toast(e.message));
+load().then(() => { if (LOCAL) setTimeout(() => { LOCAL = false; load().catch(() => {}); }, 3000); }).catch(e => toast(e.message));
 fb("event", "app_open", { lang: LANG });
 
 // Firebase подключается асинхронно: когда готов — подтягиваем настройки с другого устройства и включаем live-обновления
