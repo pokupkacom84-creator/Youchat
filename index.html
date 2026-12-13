@@ -330,15 +330,6 @@
       <div class="section-title" data-i18n="choose_product"></div>
       <div id="homeProducts"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
 
-      <div class="card promo" id="refPromo" style="margin-top:10px">
-        <div class="chip a"><svg width="26" height="26"><use href="#i-gift"/></svg></div>
-        <div style="flex:1">
-          <div class="t" data-i18n="ref_promo_t"></div>
-          <div class="s" id="refPromoS"></div>
-        </div>
-        <svg width="22" height="22" style="color:var(--muted)"><use href="#i-chevron-r"/></svg>
-      </div>
-
       <div class="card">
         <div style="font-size:19px;font-weight:500" data-i18n="more_title"></div>
         <p class="sub" style="margin:6px 0 16px" data-i18n="more_sub"></p>
@@ -381,8 +372,6 @@
           </div>
           <div class="hint" data-i18n="custom_hint"></div>
 
-          <label class="chk" id="balRow" style="display:none"><input type="checkbox" id="useBal"> <span id="balLbl"></span></label>
-
           <div class="note"><svg width="18" height="18"><use href="#i-info"/></svg><span data-i18n="pay_note"></span></div>
 
           <div class="total">
@@ -407,26 +396,6 @@
             <div class="u" id="userId"></div>
           </div>
         </div>
-      </div>
-
-      <div class="card" id="refCard">
-        <div style="display:flex;align-items:center;gap:10px;font-size:20px;font-weight:500">
-          <svg width="24" height="24" style="color:var(--accent)"><use href="#i-users"/></svg><span data-i18n="ref_title"></span>
-        </div>
-        <p class="hint" style="margin-top:8px;white-space:pre-wrap;word-break:break-all" id="refHint"></p>
-        <div class="stats3">
-          <div class="stat"><b id="stFriends">0</b><span data-i18n="friends"></span></div>
-          <div class="stat"><b id="stEarned">0 ₽</b><span data-i18n="earned"></span></div>
-          <div class="stat"><b id="stBalance">0 ₽</b><span data-i18n="balance"></span></div>
-        </div>
-        <div class="field"><input id="refLink" readonly></div>
-        <div class="acts">
-          <button class="btn sm" id="refCopy"><svg width="18" height="18"><use href="#i-copy"/></svg><span data-i18n="copy"></span></button>
-          <button class="btn sm outline" id="refShare"><svg width="18" height="18"><use href="#i-share"/></svg><span data-i18n="share"></span></button>
-        </div>
-        <div class="hint" id="refInvited" style="margin-top:12px;display:none"></div>
-        <div style="font-size:16px;font-weight:500;margin:18px 0 4px" data-i18n="ref_friends"></div>
-        <div id="friendsList"></div>
       </div>
 
       <div class="section-title" data-i18n="orders"></div>
@@ -499,7 +468,7 @@
   <div class="toast" id="toast"></div>
 </div>
 
-<!-- Firebase: Analytics + Realtime Database (prefs, live-обновления). Если не загрузился — приложение работает как обычно -->
+<!-- Firebase: Realtime Database (товары, заказы, настройки) + Analytics -->
 <script type="module">
 const firebaseConfig = {
   apiKey: "AIzaSyCa22WQz8o1USp-c0mjxMhzl3UZe5PQv4o",
@@ -515,7 +484,7 @@ const V = "10.12.2", G = `https://www.gstatic.com/firebasejs/${V}/`;
 const uid = window.Telegram?.WebApp?.initDataUnsafe?.user?.id;
 const FB = {};
 try {
-  const [{ initializeApp }, { getAnalytics, isSupported, logEvent }, { getDatabase, ref, set, get, onValue }] =
+  const [{ initializeApp }, { getAnalytics, isSupported, logEvent }, { getDatabase, ref, set, get, onValue, update, remove, runTransaction, query, orderByChild, equalTo }] =
     await Promise.all([import(G + "firebase-app.js"), import(G + "firebase-analytics.js"), import(G + "firebase-database.js")]);
   const app = initializeApp(firebaseConfig);
   const db = getDatabase(app);
@@ -525,8 +494,18 @@ try {
   FB.event = (name, params) => { try { an && logEvent(an, name, params || {}); } catch {} };
   FB.savePrefs = p => { if (uid) set(ref(db, "prefs/" + uid), p).catch(() => {}); };
   FB.getPrefs = async () => { if (!uid) return null; try { return (await get(ref(db, "prefs/" + uid))).val(); } catch { return null; } };
-  // сервер пишет метку в live/{uid} при любом изменении заказов/баланса — приложение обновляется само
-  FB.watch = cb => { if (!uid) return; let first = true; onValue(ref(db, "live/" + uid), () => { if (first) { first = false; return; } cb(); }, () => {}); };
+  // ── база магазина (Realtime Database): shop/cats, shop/prods, shop/orders, shop/receipts, shop/seq, shop/ts
+  FB.db = {
+    get: async p => (await get(ref(db, p))).val(),
+    set: (p, v) => set(ref(db, p), v),
+    update: (p, v) => update(ref(db, p), v),
+    remove: p => remove(ref(db, p)),
+    nextId: async () => (await runTransaction(ref(db, "shop/seq"), c => (c || 0) + 1)).snapshot.val(),
+    userOrders: async id => (await get(query(ref(db, "shop/orders"), orderByChild("user_id"), equalTo(id)))).val(),
+    touch: () => set(ref(db, "shop/ts"), Date.now()).catch(() => {})
+  };
+  // любое изменение магазина двигает shop/ts — приложение обновляется само
+  FB.watch = cb => { let first = true; onValue(ref(db, "shop/ts"), () => { if (first) { first = false; return; } cb(); }, () => {}); };
   FB.ready = true;
 } catch (e) { console.warn("Firebase off:", e); }
 window.FB = FB;
@@ -537,17 +516,9 @@ window.dispatchEvent(new Event("fb-ready"));
 const tg = window.Telegram?.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
 const tgUser = tg?.initDataUnsafe?.user || null;
-// адрес сервера main.py приходит в ?api=... (бот сам добавляет его в ссылку на приложение) и запоминается
-let API_BASE = "";
-try {
-  const a = new URLSearchParams(location.search).get("api");
-  if (a && /^https?:\/\//.test(a)) { API_BASE = a.replace(/\/+$/, ""); localStorage.setItem("flux_api", API_BASE); }
-  else API_BASE = localStorage.getItem("flux_api") || "";
-} catch {}
 
 const ADMIN_ID = 8679381428;
 const PAY = { card: "5599002133562019", gram: "UQBVnTgy5FoMY05c64GV0DHQ2HW2aCtrjBRxws8FwMLXTqoA" };
-let LOCAL = false, BACKEND_OK = false, DIAG = ""; // LOCAL: сервера нет, данные в localStorage устройства
 const isAdmin = () => !!(S.me?.is_admin || (tgUser && tgUser.id === ADMIN_ID));
 
 const S = { me: null, cats: [], prods: [], orders: [], friends: [], links: {}, cat: null, prod: null, days: 7,
@@ -571,17 +542,13 @@ const I18N = {
 ru: {
   hello: "Привет, {0}", hello0: "Привет", hero_h: "Сколько дней,<br>сколько нужно", hero_p: "Выбирай срок. Чем дольше подписка, тем ниже цена дня.",
   from: "от", for_x: "за {0}", choose_term: "Выбрать срок", choose_product: "Выбери продукт", more_title: "Больше о Flux", more_sub: "Новости сервиса и отзывы пользователей.",
-  channel: "Канал", reviews: "Отзывы", soon: "Товары скоро появятся.", refresh: "Обновить",
+  channel: "Канал", reviews: "Отзывы", soon: "Товары скоро появятся.", refresh: "Обновить", no_db: "Нет связи с базой данных. Проверь интернет и нажми «Обновить».",
   nav_home: "Главная", nav_store: "Магазин", nav_profile: "Профиль", nav_admin: "Админ",
   store_title: "Подписка Flux", store_sub: "Выбери категорию, продукт и срок подписки.", empty_title: "Пока пусто",
   custom_ph: "Например, 23", custom_hint: "От 7 до 180 дней. Чем дольше, тем ниже цена дня.",
   use_bal: "Списать с баланса ({0} ₽)", pay_note: "Оплата и доступ выдаются через бота.", total: "Итого", total_val: "{0} ₽ за {1}", buy: "Оформить подписку",
   profile: "Профиль", guest: "Гость", open_tg: "Откройте из Telegram", user_default: "Пользователь",
-  ref_offline_short: "Сервер не отвечает", ref_offline: "Приложение не достучалось до сервера main.py, поэтому рефералы недоступны. Нажми «Обновить» — оно попробует снова.",
-  ref_title: "Рефералы", ref_hint: "С каждой оплаченной покупки друга — {0}% на твой баланс. Баланс можно списать при оформлении.",
   friends: "друзей", earned: "заработано", balance: "баланс", copy: "Копировать", share: "Поделиться", copied: "Ссылка скопирована", share_text: "Заходи в Flux",
-  ref_friends: "Твои друзья", ref_none: "Пока никого. Отправь ссылку — друзья появятся здесь.", ref_invited: "Ты пришёл по приглашению друга.",
-  ref_promo_t: "Приглашай друзей", ref_promo_p: "{0}% с каждой покупки друга — на твой баланс.",
   orders: "Мои заказы", orders_empty_t: "Здесь появится твой доступ", orders_empty_p: "Выбери продукт и удобный срок подписки.", open_store: "Открыть магазин",
   pay_btn: "Оплатить / прислать чек", st_pending: "Ожидает", st_done: "Выдан", st_rejected: "Отклонён",
   settings: "Настройки", appearance: "Оформление", th_auto: "Авто", th_light: "Светлое", th_dark: "Тёмное", language: "Язык",
@@ -599,31 +566,25 @@ ru: {
   a_no_receipt: "Чек ещё не прислан", a_pay: "Оплата: {0}", a_from_bal: "с баланса {0} ₽", a_deliver: "Выдать", a_reject: "Отклонить", a_no_pending: "Нет ожидающих заказов",
   a_add_cat: "+ Категория", a_active: "активна", a_hidden: "скрыта", a_products_n: "товаров: {0}", a_edit: "Изменить", a_delete: "Удалить", a_no_cats: "Категорий нет.",
   a_add_prod: "+ Товар", a_no_cat: "без категории", a_p_active: "активен", a_p_hidden: "скрыт", a_no_prods: "Товаров нет.",
-  a_users: "юзеров", a_done: "выдано", a_wait: "ждут", a_revenue: "Выручка: <b>{0} ₽</b> · выплачено рефералам: <b>{1} ₽</b>",
-  a_ref_pct: "Реферальный процент: {0}%", a_user_bal: "Баланс пользователя", a_bal_btn: "Начислить / списать", a_bcast: "Рассылка", a_bcast_btn: "Написать всем",
-  a_local: "Режим без сервера: данные хранятся только на этом устройстве. Чтобы товары видели все, а заявки с чеками приходили сами — подними main.py и впиши его адрес в API_BASE.",
+  a_users: "юзеров", a_done: "выдано", a_wait: "ждут", a_revenue: "Выручка: <b>{0} ₽</b>",
   s_cat: "Категория", s_new_cat: "Новая категория", s_name: "Название", s_icon: "Иконка", s_sort: "Порядок (0 — первым)", s_show: "Показывать в магазине",
   s_prod: "Товар", s_new_prod: "Новый товар", s_descr: "Описание", s_plans: "Тарифы: дни=цена, по строке на тариф",
   s_deliver_t: "Выдача заказа #{0}", s_deliver_l: "Текст выдачи (ключ, ссылка, инструкция)", s_pct_t: "Реферальный процент", s_pct_l: "Процент (0–90)",
   s_bal_t: "Баланс", s_uid: "ID пользователя", s_amount: "Сумма (минус — списать)", s_bc_t: "Рассылка", s_bc_l: "Текст", s_send: "Отправить",
-  c_reject: "Отклонить заказ #{0}? Баланс вернётся.", c_del_cat: "Удалить категорию?", c_del_prod: "Удалить товар?",
+  c_reject: "Отклонить заказ #{0}?", c_del_cat: "Удалить категорию?", c_del_prod: "Удалить товар?",
   t_delivered: "Выдано", t_rejected: "Отклонён", t_done: "Готово", t_bc: "Рассылка пошла", t_need_cat: "Сначала создай категорию", t_need_plan: "Нужен хотя бы один тариф: 7=129",
   no_server_bc: "Рассылка работает только с сервером"
 },
 en: {
   hello: "Hi, {0}", hello0: "Hello", hero_h: "As many days<br>as you need", hero_p: "Pick a term. The longer the plan, the lower the daily price.",
   from: "from", for_x: "for {0}", choose_term: "Choose a term", choose_product: "Pick a product", more_title: "More about Flux", more_sub: "Service news and user reviews.",
-  channel: "Channel", reviews: "Reviews", soon: "Products are coming soon.", refresh: "Refresh",
+  channel: "Channel", reviews: "Reviews", soon: "Products are coming soon.", refresh: "Refresh", no_db: "Can't reach the database. Check your connection and tap Refresh.",
   nav_home: "Home", nav_store: "Store", nav_profile: "Profile", nav_admin: "Admin",
   store_title: "Flux subscription", store_sub: "Pick a category, a product and a term.", empty_title: "Nothing here yet",
   custom_ph: "e.g. 23", custom_hint: "From 7 to 180 days. The longer, the lower the daily price.",
   use_bal: "Use balance ({0} ₽)", pay_note: "Payment and delivery go through the bot.", total: "Total", total_val: "{0} ₽ for {1}", buy: "Subscribe",
   profile: "Profile", guest: "Guest", open_tg: "Open from Telegram", user_default: "User",
-  ref_offline_short: "Server unreachable", ref_offline: "The app couldn't reach the main.py server, so referrals are unavailable. Tap Refresh to retry.",
-  ref_title: "Referrals", ref_hint: "Get {0}% of every paid purchase your friend makes to your balance. You can spend it at checkout.",
   friends: "friends", earned: "earned", balance: "balance", copy: "Copy", share: "Share", copied: "Link copied", share_text: "Join Flux",
-  ref_friends: "Your friends", ref_none: "No one yet. Share your link — friends will show up here.", ref_invited: "You joined via a friend's invitation.",
-  ref_promo_t: "Invite friends", ref_promo_p: "{0}% of every friend's purchase goes to your balance.",
   orders: "My orders", orders_empty_t: "Your access will appear here", orders_empty_p: "Pick a product and a convenient term.", open_store: "Open store",
   pay_btn: "Pay / send receipt", st_pending: "Pending", st_done: "Delivered", st_rejected: "Declined",
   settings: "Settings", appearance: "Appearance", th_auto: "Auto", th_light: "Light", th_dark: "Dark", language: "Language",
@@ -641,14 +602,12 @@ en: {
   a_no_receipt: "No receipt yet", a_pay: "Payment: {0}", a_from_bal: "from balance {0} ₽", a_deliver: "Deliver", a_reject: "Decline", a_no_pending: "No pending orders",
   a_add_cat: "+ Category", a_active: "active", a_hidden: "hidden", a_products_n: "products: {0}", a_edit: "Edit", a_delete: "Delete", a_no_cats: "No categories.",
   a_add_prod: "+ Product", a_no_cat: "no category", a_p_active: "active", a_p_hidden: "hidden", a_no_prods: "No products.",
-  a_users: "users", a_done: "delivered", a_wait: "waiting", a_revenue: "Revenue: <b>{0} ₽</b> · paid to referrals: <b>{1} ₽</b>",
-  a_ref_pct: "Referral percent: {0}%", a_user_bal: "User balance", a_bal_btn: "Add / deduct", a_bcast: "Broadcast", a_bcast_btn: "Message everyone",
-  a_local: "Serverless mode: data is stored on this device only. To share products with everyone and receive receipts automatically, run main.py and put its address into API_BASE.",
+  a_users: "users", a_done: "delivered", a_wait: "waiting", a_revenue: "Revenue: <b>{0} ₽</b>",
   s_cat: "Category", s_new_cat: "New category", s_name: "Name", s_icon: "Icon", s_sort: "Order (0 — first)", s_show: "Show in store",
   s_prod: "Product", s_new_prod: "New product", s_descr: "Description", s_plans: "Plans: days=price, one per line",
   s_deliver_t: "Deliver order #{0}", s_deliver_l: "Delivery text (key, link, instructions)", s_pct_t: "Referral percent", s_pct_l: "Percent (0–90)",
   s_bal_t: "Balance", s_uid: "User ID", s_amount: "Amount (negative — deduct)", s_bc_t: "Broadcast", s_bc_l: "Text", s_send: "Send",
-  c_reject: "Decline order #{0}? The balance will be refunded.", c_del_cat: "Delete the category?", c_del_prod: "Delete the product?",
+  c_reject: "Decline order #{0}?", c_del_cat: "Delete the category?", c_del_prod: "Delete the product?",
   t_delivered: "Delivered", t_rejected: "Declined", t_done: "Done", t_bc: "Broadcast started", t_need_cat: "Create a category first", t_need_plan: "At least one plan is required: 7=129",
   no_server_bc: "Broadcast needs the server"
 }};
@@ -729,31 +688,7 @@ document.addEventListener("pointerdown", e => {
   sp.addEventListener("animationend", () => sp.remove());
 }, { passive: true });
 
-async function api(path, method = "GET", body) {
-  if (!LOCAL) {
-    try {
-      const r = await fetch(API_BASE + "/api" + path, {
-        method,
-        headers: { "Content-Type": "application/json", "X-Init-Data": tg?.initData || "" },
-        body: body ? JSON.stringify(body) : undefined
-      });
-      let data = null;
-      try { data = await r.json(); } catch {}
-      if (data !== null) {
-        BACKEND_OK = true;
-        if (!r.ok) throw new Error(data.error || t("err") + " " + r.status);
-        return data;
-      }
-      const html = /html/.test(r.headers.get("content-type") || "");
-      if (!BACKEND_OK && (r.status === 404 || r.status === 405 || html)) { LOCAL = true; DIAG = "HTTP " + r.status + (html ? " (вернулась html-страница, а не API)" : ""); } // сервера нет — тихо уходим в локальный режим
-      else if (!r.ok) throw new Error(t("err") + " " + r.status);
-      else return {};
-    } catch (e) {
-      if (e instanceof TypeError && !BACKEND_OK) { LOCAL = true; DIAG = "нет связи: " + e.message; } else throw e;
-    }
-  }
-  return localApi(path, method, body);
-}
+const api = (path, method = "GET", body) => fbApi(path, method, body);
 
 /* ───────── навигация ───────── */
 function showTab(tab) {
@@ -767,17 +702,16 @@ function showTab(tab) {
 }
 $$(".nav button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
 $$("[data-go]").forEach(el => el.onclick = () => showTab(el.dataset.go));
-$("#refPromo").onclick = () => showTab("profile");
 if (tg) tg.BackButton.onClick(() => showTab("home"));
 $("#refreshBtn").onclick = async () => {
   const b = $("#refreshBtn"); b.classList.remove("spin"); void b.offsetWidth; b.classList.add("spin");
-  try { LOCAL = false; await load(); toast(LOCAL ? t("ref_offline_short") : t("refreshed")); } catch (e) { toast(e.message); }
+  try { await load(); toast(t("refreshed")); } catch (e) { toast(e.message); }
 };
 
 /* ───────── данные ───────── */
 async function load() {
   const d = await api("/bootstrap");
-  S.me = d.me; S.cats = d.categories; S.prods = d.products; S.orders = d.orders; S.links = d.links; S.friends = d.friends || [];
+  S.me = d.me; S.cats = d.categories; S.prods = d.products; S.orders = d.orders; S.links = d.links || {};
   S.loaded = true;
   if (!PREFS.lang && S.me?.lang && I18N[S.me.lang] && S.me.lang !== LANG) { LANG = S.me.lang; applyStatic(); }
   renderAll();
@@ -811,8 +745,6 @@ function getSel() {
 function renderHome() {
   const g = tgUser?.first_name;
   $("#greeting").textContent = g ? t("hello", g) : t("hello0");
-  const pct = S.me?.ref_percent ?? 10;
-  $("#refPromoS").textContent = t("ref_promo_p", pct);
   if (!S.loaded) return;
   const all = S.prods.filter(p => p.active && p.plans.length && shopCats().some(c => c.id === p.category_id));
   const cheapest = all.map(p => ({ p, m: minPlan(p) })).sort((a, b) => a.m.price - b.m.price)[0];
@@ -862,9 +794,6 @@ function renderStore() {
   $("#storeDesc").textContent = prod.descr;
   $("#storeIcon").className = "chip " + chipCls(prod.id);
   $("#storeIcon").innerHTML = ico(prodIcon(prod.emoji), 26);
-  const bal = S.me?.balance || 0;
-  $("#balRow").style.display = bal > 0 ? "flex" : "none";
-  $("#balLbl").textContent = t("use_bal", bal);
   renderPlans(); updateTotal();
 }
 function renderPlans() {
@@ -897,13 +826,10 @@ $("#buyBtn").onclick = async () => {
   if (!prod) return;
   const btn = $("#buyBtn"); btn.disabled = true;
   try {
-    const r = await api("/order", "POST", { product_id: prod.id, days, use_balance: $("#useBal").checked });
-    $("#useBal").checked = false;
+    const r = await api("/order", "POST", { product_id: prod.id, days });
     fb("event", "begin_checkout", { value: price, currency: "RUB", items: [{ item_id: String(prod.id), item_name: prod.name }] });
     await load();
-    const due = r.price - r.paid_balance;
-    if (due > 0) openPay(r, due);
-    else { alertMsg(t("order_paid_bal", r.order_id)); showTab("profile"); }
+    openPay(r, r.price);
   } catch (e) { toast(e.message); }
   btn.disabled = false;
 };
@@ -921,21 +847,6 @@ function renderUser() {
 }
 function renderProfile() {
   if (!S.me) return;
-  countTo($("#stFriends"), S.me.ref_count);
-  countTo($("#stEarned"), S.me.ref_earned, v => v + " ₽");
-  countTo($("#stBalance"), S.me.balance, v => v + " ₽");
-  $("#refLink").value = S.me.ref_link;
-  $("#refHint").textContent = LOCAL ? t("ref_offline") + "\n\nAPI: " + (API_BASE || "не задан (нет ?api= в ссылке)") + "\n" + DIAG : t("ref_hint", S.me.ref_percent);
-  const inv = $("#refInvited");
-  inv.style.display = S.me.invited_by ? "block" : "none"; inv.textContent = t("ref_invited");
-  $("#friendsList").innerHTML = S.friends.length ? S.friends.map((f, i) => `
-    <div class="sub-item reveal" style="--i:${i}">
-      <div class="avatar sm">${esc(Array.from(f.first_name || f.username || "?")[0].toUpperCase())}</div>
-      <div class="info"><div class="t">${esc(f.first_name || (f.username ? "@" + f.username : "—"))}</div>
-        <div class="m">${f.username && f.first_name ? "@" + esc(f.username) + " · " : ""}${new Date(f.created * 1000).toLocaleDateString(locale())}</div></div>
-      <span class="badge ${f.earned > 0 ? "done" : ""}">+${f.earned} ₽</span>
-    </div>`).join("") : `<p class="hint" style="margin-top:6px">${t("ref_none")}</p>`;
-
   const has = S.orders.length > 0;
   $("#subsEmpty").style.display = has ? "none" : "block";
   $("#subsList").style.display = has ? "block" : "none";
@@ -959,17 +870,6 @@ function flashOk(btn, iconName) { // кнопка на мгновение пре
   btn.classList.add("ok"); btn.innerHTML = ico("check", 18) + `<span>${t("copied2")}</span>`;
   setTimeout(() => { btn.classList.remove("ok"); btn.innerHTML = old; }, 1400);
 }
-$("#refCopy").onclick = async () => {
-  const v = $("#refLink").value;
-  try { await navigator.clipboard.writeText(v); }
-  catch { $("#refLink").select(); document.execCommand("copy"); }
-  flashOk($("#refCopy")); toast(t("copied")); fb("event", "ref_copy");
-};
-$("#refShare").onclick = () => {
-  const link = $("#refLink").value;
-  openTg("https://t.me/share/url?url=" + encodeURIComponent(link) + "&text=" + encodeURIComponent(t("share_text")));
-  fb("event", "share", { method: "telegram", content_type: "referral" });
-};
 
 $$("#themeSeg button").forEach(b => b.onclick = () => {
   S.theme = b.dataset.theme;
@@ -1092,21 +992,9 @@ async function renderAdmin() {
             <div class="stat"><b>${s.orders_done}</b><span>${t("a_done")}</span></div>
             <div class="stat"><b>${s.pending}</b><span>${t("a_wait")}</span></div>
           </div>
-          <div class="hint">${t("a_revenue", s.revenue, s.ref_paid)}</div>
+          <div class="hint">${t("a_revenue", s.revenue)}</div>
         </div>
-        <div class="card reveal" style="--i:1">
-          <div style="font-weight:500;margin-bottom:6px">${t("a_ref_pct", s.ref_percent)}</div>
-          <div class="acts"><button class="btn sm" data-act="ref-pct" data-id="${s.ref_percent}">${t("a_edit")}</button></div>
-        </div>
-        <div class="card reveal" style="--i:2">
-          <div style="font-weight:500;margin-bottom:6px">${t("a_user_bal")}</div>
-          <div class="acts"><button class="btn sm" data-act="balance">${t("a_bal_btn")}</button></div>
-        </div>
-        <div class="card reveal" style="--i:3">
-          <div style="font-weight:500;margin-bottom:6px">${t("a_bcast")}</div>
-          <div class="acts"><button class="btn sm" data-act="broadcast">${t("a_bcast_btn")}</button></div>
-        </div>
-        ${LOCAL ? `<div class="card"><div class="hint">${t("a_local")}</div></div>` : ""}`;
+`;
     }
   } catch (e) { body.innerHTML = `<div class="card empty"><h3>${t("err")}</h3><p>${esc(e.message)}</p></div>`; }
 }
@@ -1161,14 +1049,6 @@ function adminAct(act, id) {
   else if (act === "prod-del") confirmDlg(t("c_del_prod"), async () => {
     try { await mut(() => api(`/admin/product/${id}`, "DELETE")); } catch (e) { toast(e.message); }
   });
-  else if (act === "ref-pct") openSheet(t("s_pct_t"), [{ k: "pct", label: t("s_pct_l"), type: "number", value: id }],
-    v => api("/admin/settings", "POST", { ref_percent: +v.pct }).then(() => load()));
-  else if (act === "balance") openSheet(t("s_bal_t"), [
-    { k: "uid", label: t("s_uid"), type: "number" },
-    { k: "amount", label: t("s_amount"), type: "number" }],
-    v => api("/admin/balance", "POST", { user_id: +v.uid, amount: +v.amount }).then(() => toast(t("t_done"))));
-  else if (act === "broadcast") openSheet(t("s_bc_t"), [{ k: "text", label: t("s_bc_l"), type: "textarea", rows: 5 }],
-    v => api("/admin/broadcast", "POST", { text: v.text }).then(() => toast(t("t_bc"))), t("s_send"));
 }
 
 /* ───────── оплата ───────── */
@@ -1224,93 +1104,93 @@ function openPay(r, due) {
       await api(`/order/${id}/receipt`, "POST", { method, image });
       closeSheet(); await load(); showTab("profile"); toast(t("req_sent"));
       fb("event", "add_payment_info", { payment_type: method });
-      if (LOCAL) confirmDlg(t("dup_support"), () => openTg(SUPPORT));
     } catch (e) { toast(e.message || t("err")); }
     save.disabled = false;
   };
   el.classList.add("open");
 }
 
-/* ───────── локальный режим (нет main.py на хосте) ───────── */
-const LKEY = "flux_db_v1";
-function dbLoad() {
-  let d = null; try { d = JSON.parse(localStorage.getItem(LKEY)); } catch {}
-  return d || { cats: [], prods: [], orders: [], seq: 1, refPct: 10, bal: {} };
+/* ───────── данные: Firebase Realtime Database ───────── */
+async function getDb() {
+  if (!window.FB) await new Promise(r => window.addEventListener("fb-ready", r, { once: true }));
+  if (!window.FB.ready) throw new Error(t("no_db"));
+  return window.FB.db;
 }
-function dbSave(d) { try { localStorage.setItem(LKEY, JSON.stringify(d)); } catch { throw new Error(t("mem_full")); } }
-async function localApi(path, method, body) {
-  const d = dbLoad(), uid = tgUser?.id || 0, [p, qs] = path.split("?"), seg = p.split("/").filter(Boolean);
-  const save = v => (dbSave(d), v);
-  if (p === "/bootstrap") return {
-    me: { id: uid, is_admin: isAdmin(), balance: d.bal[uid] || 0, ref_count: 0, ref_earned: 0, ref_link: CHANNEL, ref_percent: d.refPct, lang: LANG },
-    categories: [...d.cats].sort((a, b) => a.sort - b.sort), products: d.prods, friends: [],
-    orders: d.orders.filter(o => o.user_id === uid).reverse().map(({ receipt, ...o }) => ({ ...o, has_receipt: !!receipt })),
-    links: {}
-  };
-  if (p === "/lang") throw new Error("local");
+const vals = o => Object.values(o || {});
+async function fbApi(path, method, body) {
+  const db = await getDb(), uid = tgUser?.id || 0, [p, qs] = path.split("?"), seg = p.split("/").filter(Boolean);
+  const done = async v => { await db.touch(); return v; };
+  if (p === "/bootstrap") {
+    const [cats, prods, mine] = await Promise.all([db.get("shop/cats"), db.get("shop/prods"), uid ? db.userOrders(uid) : null]);
+    return {
+      me: { id: uid, is_admin: isAdmin(), lang: LANG },
+      categories: vals(cats).sort((a, b) => (a.sort || 0) - (b.sort || 0)),
+      products: vals(prods).map(x => ({ ...x, plans: x.plans || [] })),
+      orders: vals(mine).sort((a, b) => b.id - a.id),
+      links: {}
+    };
+  }
   if (p === "/order" && method === "POST") {
-    const prod = d.prods.find(x => x.id === body.product_id && x.active);
-    if (!prod) throw new Error("Товар недоступен");
-    const price = calcPrice(prod, body.days);
-    const pb = body.use_balance ? Math.min(d.bal[uid] || 0, price) : 0;
-    if (pb) d.bal[uid] -= pb;
-    const id = d.seq++;
-    d.orders.push({ id, user_id: uid, username: tgUser?.username || "", first_name: tgUser?.first_name || "",
-      product_id: prod.id, product_name: prod.name, days: body.days, price, paid_balance: pb,
-      status: "pending", created: Math.floor(Date.now() / 1000), delivery: "", pay_method: "", receipt: null });
-    return save({ order_id: id, price, paid_balance: pb });
+    const prod = (await db.get("shop/prods/" + body.product_id));
+    if (!prod || !prod.active) throw new Error("Товар недоступен");
+    const price = calcPrice({ ...prod, plans: prod.plans || [] }, body.days);
+    const id = await db.nextId();
+    await db.set("shop/orders/" + id, { id, user_id: uid, username: tgUser?.username || "", first_name: tgUser?.first_name || "",
+      product_id: prod.id, product_name: prod.name, days: body.days, price, paid_balance: 0,
+      status: "pending", created: Math.floor(Date.now() / 1000), delivery: "", pay_method: "", has_receipt: false });
+    return done({ order_id: id, price, paid_balance: 0 });
   }
   if (seg[0] === "order" && seg[2] === "receipt") {
-    const o = d.orders.find(x => x.id === +seg[1] && x.user_id === uid);
-    if (!o) throw new Error("Order not found");
-    o.pay_method = body.method; o.receipt = body.image || null;
-    return save({ ok: true });
+    const id = +seg[1], o = await db.get("shop/orders/" + id);
+    if (!o || o.user_id !== uid) throw new Error("Order not found");
+    if (body.image) await db.set("shop/receipts/" + id, { image: body.image });
+    await db.update("shop/orders/" + id, { pay_method: body.method, has_receipt: true });
+    return done({ ok: true });
   }
   if (seg[0] === "admin") {
     if (!isAdmin()) throw new Error("Forbidden");
     const k = seg[1];
     if (k === "orders") {
       const st = new URLSearchParams(qs || "").get("status");
-      return { orders: d.orders.filter(o => !st || o.status === st).reverse() };
+      const rows = vals(await db.get("shop/orders")).filter(o => !st || o.status === st).sort((a, b) => b.id - a.id);
+      await Promise.all(rows.map(async o => { if (o.has_receipt) o.receipt = (await db.get("shop/receipts/" + o.id))?.image || null; }));
+      return { orders: rows };
     }
-    if (k === "stats") return {
-      users: new Set(d.orders.map(o => o.user_id)).size,
-      orders_done: d.orders.filter(o => o.status === "done").length,
-      pending: d.orders.filter(o => o.status === "pending").length,
-      revenue: d.orders.filter(o => o.status === "done").reduce((a, o) => a + o.price, 0),
-      ref_paid: 0, ref_percent: d.refPct
-    };
+    if (k === "stats") {
+      const all = vals(await db.get("shop/orders"));
+      return {
+        users: new Set(all.map(o => o.user_id)).size,
+        orders_done: all.filter(o => o.status === "done").length,
+        pending: all.filter(o => o.status === "pending").length,
+        revenue: all.filter(o => o.status === "done").reduce((a, o) => a + o.price, 0)
+      };
+    }
     if (k === "category") {
       if (method === "DELETE") {
         const id = +seg[2];
-        if (d.prods.some(x => x.category_id === id)) throw new Error("Сначала удали товары категории");
-        d.cats = d.cats.filter(c => c.id !== id); return save({ ok: true });
+        if (vals(await db.get("shop/prods")).some(x => x.category_id === id)) throw new Error("Сначала удали товары категории");
+        await db.remove("shop/cats/" + id); return done({ ok: true });
       }
       if (!String(body.name || "").trim()) throw new Error("Нужно название");
-      const f = { name: body.name.trim(), emoji: prodIcon(body.emoji), sort: body.sort || 0, active: !!body.active };
-      const row = body.id ? d.cats.find(c => c.id === body.id) : null;
-      if (row) Object.assign(row, f); else d.cats.push({ id: d.seq++, ...f });
-      return save({ ok: true });
+      const id = body.id || await db.nextId();
+      await db.set("shop/cats/" + id, { id, name: body.name.trim(), emoji: prodIcon(body.emoji), sort: body.sort || 0, active: !!body.active });
+      return done({ ok: true });
     }
     if (k === "product") {
-      if (method === "DELETE") { d.prods = d.prods.filter(x => x.id !== +seg[2]); return save({ ok: true }); }
+      if (method === "DELETE") { await db.remove("shop/prods/" + +seg[2]); return done({ ok: true }); }
       if (!String(body.name || "").trim()) throw new Error("Нужно название");
-      const f = { category_id: body.category_id, name: body.name.trim(), descr: body.descr || "", emoji: prodIcon(body.emoji),
-        plans: body.plans, active: !!body.active };
-      const row = body.id ? d.prods.find(x => x.id === body.id) : null;
-      if (row) Object.assign(row, f); else d.prods.push({ id: d.seq++, ...f });
-      return save({ ok: true });
+      const id = body.id || await db.nextId();
+      await db.set("shop/prods/" + id, { id, category_id: body.category_id, name: body.name.trim(), descr: body.descr || "",
+        emoji: prodIcon(body.emoji), plans: body.plans, active: !!body.active });
+      return done({ ok: true });
     }
     if (k === "order") {
-      const o = d.orders.find(x => x.id === +seg[2]);
+      const id = +seg[2], o = await db.get("shop/orders/" + id);
       if (!o) throw new Error("Order not found");
-      if (seg[3] === "deliver") { o.status = "done"; o.delivery = body.text || ""; }
-      else if (seg[3] === "reject") { o.status = "rejected"; if (o.paid_balance) d.bal[o.user_id] = (d.bal[o.user_id] || 0) + o.paid_balance; }
-      return save({ ok: true });
+      if (seg[3] === "deliver") await db.update("shop/orders/" + id, { status: "done", delivery: body.text || "" });
+      else if (seg[3] === "reject") await db.update("shop/orders/" + id, { status: "rejected" });
+      return done({ ok: true });
     }
-    if (k === "settings") { d.refPct = Math.max(0, Math.min(90, +body.ref_percent || 0)); return save({ ok: true }); }
-    if (k === "balance") { d.bal[body.user_id] = Math.max(0, (d.bal[body.user_id] || 0) + (+body.amount || 0)); return save({ ok: true }); }
-    if (k === "broadcast") throw new Error(t("no_server_bc"));
   }
   throw new Error("Offline");
 }
@@ -1322,7 +1202,7 @@ applyTheme();
 applyStatic();
 showTab("home");
 renderAll();
-load().then(() => { if (LOCAL) setTimeout(() => { LOCAL = false; load().catch(() => {}); }, 3000); }).catch(e => toast(e.message));
+load().catch(e => toast(e.message));
 fb("event", "app_open", { lang: LANG });
 
 // Firebase подключается асинхронно: когда готов — подтягиваем настройки с другого устройства и включаем live-обновления
