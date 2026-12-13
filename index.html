@@ -408,6 +408,8 @@
       <div class="section-title" data-i18n="choose_product"></div>
       <div id="homeProducts"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
 
+      <div id="reviews"></div>
+
       <div class="card promo" id="mediaPromo">
         <div class="chip b"><svg width="26" height="26"><use href="#i-video"/></svg></div>
         <div style="flex:1">
@@ -1083,6 +1085,49 @@ const REVIEWS = "https://t.me/fluxReviwes";
 const CHANNEL = "https://t.me/FluxzMod";
 const SUPPORT = "https://t.me/FluxzFeedback_bot";
 const openTg = url => tg?.openTelegramLink ? tg.openTelegramLink(url) : window.open(url, "_blank");
+
+/* ───────── отзывы из канала ───────── */
+const REV = "fluxReviwes";
+const revIds = async () => Object.keys((await (await getDb()).get("shop/reviews")) || {}).map(Number).sort((a, b) => b - a);
+async function loadReviews() {
+  const box = $("#reviews"), ru = LANG === "ru";
+  let ids = [];
+  try { ids = await revIds(); } catch {}
+  box.innerHTML = `<div class="section-title">${ru ? "Отзывы" : "Reviews"}</div><div class="rv"></div>
+    <button class="btn outline" style="width:100%;margin-bottom:14px">${ru ? "Все отзывы в канале" : "All reviews in the channel"}</button>`;
+  $("button", box).onclick = () => openTg("https://t.me/" + REV);
+  ids.slice(0, 5).forEach(id => {
+    const w = document.createElement("script");
+    w.async = true; w.src = "https://telegram.org/js/telegram-widget.js?22";
+    w.dataset.telegramPost = REV + "/" + id; w.dataset.width = "100%";
+    if (!document.documentElement.classList.contains("light")) w.dataset.dark = "1";
+    const d = document.createElement("div"); d.style.marginBottom = "10px"; d.appendChild(w);
+    $(".rv", box).appendChild(d);
+  });
+}
+async function reviewsAdmin(body) {
+  const el = document.createElement("div"); el.className = "card";
+  body.appendChild(el);
+  const ids = await revIds();
+  el.innerHTML = `<b>Отзывы на главной (показываются 5 новых)</b>
+    <div class="field" style="margin-top:8px"><input placeholder="Ссылка на пост из канала"></div>
+    <button class="btn sm" data-add>Добавить</button>
+    ${ids.map(i => `<div class="sub-item"><div style="flex:1">Пост #${i}</div><button class="btn sm outline" data-del="${i}">Удалить</button></div>`).join("")}`;
+  el.onclick = async e => {
+    const add = e.target.closest("[data-add]"), del = e.target.closest("[data-del]");
+    if (!isAdmin() || (!add && !del)) return;
+    try {
+      const db = await getDb();
+      if (add) {
+        const m = $("input", el).value.trim().match(/t\.me\/(?:s\/)?fluxReviwes\/(\d+)/i);
+        if (!m) return toast("Нужна ссылка вида t.me/fluxReviwes/5");
+        await db.set("shop/reviews/" + m[1], true);
+      } else await db.remove("shop/reviews/" + del.dataset.del);
+      renderAdmin(); loadReviews();
+    } catch (err) { toast(err.message); }
+  };
+}
+loadReviews();
 $("#channelBtn").onclick = $("#channelBtn2").onclick = () => openTg(CHANNEL);
 $("#reviewsBtn").onclick = $("#reviewsBtn2").onclick = () => openTg(REVIEWS);
 $("#supportBtn").onclick = () => openTg(SUPPORT);
@@ -1217,6 +1262,7 @@ async function renderAdmin() {
           <div class="hint">${t("a_revenue", s.revenue)}</div>
         </div>
 `;
+      await reviewsAdmin(body);
     }
   } catch (e) { body.innerHTML = `<div class="card empty"><h3>${t("err")}</h3><p>${esc(e.message)}</p></div>`; }
 }
