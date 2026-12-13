@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nova</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   :root {
     --bg: #121216; --surface: #1f1f25; --surface2: #2b2b34;
@@ -50,6 +51,8 @@
   .btn:active { transform: scale(.97); }
   .btn.outline { background: none; color: var(--accent); box-shadow: inset 0 0 0 1px var(--surface2); }
   .btn.block { width: 100%; justify-content: center; }
+  .btn.sm { padding: 9px 16px; font-size: 14px; }
+  .btn.danger { background: none; color: #ff8a8a; box-shadow: inset 0 0 0 1px #5a2e2e; }
 
   .item { display: flex; align-items: center; gap: 14px; background: var(--surface);
     border-radius: var(--radius); padding: 16px; margin-bottom: 12px; cursor: pointer; }
@@ -59,17 +62,20 @@
   .item .desc { font-size: 13px; color: var(--muted); margin-top: 3px; line-height: 1.35; }
   .item .price { color: var(--accent); font-size: 15px; font-weight: 500; white-space: nowrap; }
 
-  .chip { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; flex-shrink: 0; }
+  .chip { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; flex-shrink: 0; font-size: 24px; }
   .chip.a { background: var(--accent-bg); color: var(--accent); }
   .chip.b { background: #2e3b50; color: #9cc3ff; }
   .chip.c { background: #2d4a3a; color: #9fe3bd; }
 
   .segment { display: flex; background: var(--surface); border: 1px solid var(--surface2);
-    border-radius: 999px; padding: 4px; margin-bottom: 16px; }
+    border-radius: 999px; padding: 4px; margin-bottom: 12px; }
   .segment button { flex: 1; border: 0; background: none; color: var(--muted); padding: 10px 8px;
     border-radius: 999px; font-size: 15px; cursor: pointer; font-family: inherit;
     display: flex; align-items: center; justify-content: center; gap: 6px; }
   .segment button.on { background: var(--surface2); color: var(--text); }
+  .segment.scroll { overflow-x: auto; scrollbar-width: none; }
+  .segment.scroll::-webkit-scrollbar { display: none; }
+  .segment.scroll button { flex: 0 0 auto; padding: 10px 16px; white-space: nowrap; }
 
   .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 18px 0 16px; }
   .plan { background: var(--bg); border: 1px solid var(--surface2); border-radius: 16px;
@@ -81,18 +87,22 @@
 
   .field { border: 1px solid var(--surface2); border-radius: 16px; padding: 4px 16px;
     display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-  .field input { background: none; border: 0; outline: none; color: var(--text);
-    font-size: 17px; width: 100%; padding: 12px 0; font-family: inherit; }
-  .field input::placeholder { color: var(--muted); }
+  .field input, .field textarea, .field select { background: none; border: 0; outline: none; color: var(--text);
+    font-size: 17px; width: 100%; padding: 12px 0; font-family: inherit; resize: none; }
+  .field select option { background: var(--surface); color: var(--text); }
+  .field input::placeholder, .field textarea::placeholder { color: var(--muted); }
   .field span { color: var(--muted); white-space: nowrap; }
   .hint { color: var(--muted); font-size: 14px; line-height: 1.45; }
   .note { display: flex; gap: 8px; align-items: flex-start; color: var(--muted); font-size: 14px; margin: 10px 0 4px; }
+  .lbl { display: block; color: var(--muted); font-size: 13px; margin: 12px 0 6px 4px; }
+  .chk { display: flex; align-items: center; gap: 10px; margin: 14px 4px 4px; font-size: 16px; }
+  .chk input { width: 20px; height: 20px; accent-color: var(--accent); }
 
   .total { display: flex; justify-content: space-between; align-items: center; margin: 18px 0 14px; }
   .total b { font-size: 22px; }
 
   .empty { text-align: center; padding: 30px 16px; }
-  .empty .big { width: 64px; height: 64px; margin: 0 auto 12px; color: var(--accent); }
+  .empty .big { width: 64px; height: 64px; margin: 0 auto 12px; color: var(--accent); font-size: 52px; line-height: 64px; }
   .empty h3 { font-size: 20px; font-weight: 500; margin-bottom: 8px; }
   .empty p { color: var(--muted); font-size: 15px; margin-bottom: 18px; line-height: 1.45; }
 
@@ -102,11 +112,21 @@
   .user .n { font-size: 19px; font-weight: 500; }
   .user .u { color: var(--muted); font-size: 14px; margin-top: 2px; }
 
+  .stats3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0; }
+  .stat { background: var(--bg); border-radius: 16px; padding: 12px 8px; text-align: center; }
+  .stat b { display: block; font-size: 20px; }
+  .stat span { font-size: 12px; color: var(--muted); }
+
   .sub-item { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--surface2); }
   .sub-item:last-child { border-bottom: 0; }
-  .sub-item .info { flex: 1; }
+  .sub-item .info { flex: 1; min-width: 0; }
   .sub-item .t { font-weight: 500; }
-  .sub-item .m { color: var(--muted); font-size: 14px; margin-top: 2px; }
+  .sub-item .m { color: var(--muted); font-size: 14px; margin-top: 2px; word-break: break-word; }
+  .badge { font-size: 12px; padding: 4px 10px; border-radius: 999px; background: var(--surface2); white-space: nowrap; }
+  .badge.done { background: #2d4a3a; color: #9fe3bd; }
+  .badge.rejected { background: #4a2d2d; color: #ff9f9f; }
+  .badge.pending { background: #4a432d; color: #e3d49f; }
+  .acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
 
   .settings-h { display: flex; align-items: center; gap: 12px; font-size: 16px; margin: 6px 0 12px; }
   .settings-h svg { color: var(--muted); }
@@ -130,8 +150,16 @@
 
   .toast { position: fixed; left: 16px; right: 16px; bottom: 96px; background: var(--surface2);
     padding: 14px 16px; border-radius: 14px; font-size: 14px; text-align: center;
-    opacity: 0; transition: opacity .2s; pointer-events: none; }
+    opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 80; }
   .toast.show { opacity: 1; }
+
+  .sheet { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: none; align-items: flex-end; z-index: 60; }
+  .sheet.open { display: flex; }
+  .sheet .panel { background: var(--surface); width: 100%; max-height: 90%; overflow-y: auto;
+    border-radius: 24px 24px 0 0; padding: 20px 16px calc(env(safe-area-inset-bottom, 0px) + 20px); }
+  .sheet .sh-title { font-size: 20px; font-weight: 500; margin-bottom: 4px; }
+  .sheet .acts { margin-top: 18px; }
+  .sheet .acts .btn { flex: 1; justify-content: center; }
 </style>
 </head>
 <body>
@@ -145,18 +173,14 @@
     <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
     <symbol id="i-store" viewBox="0 0 24 24"><path d="M4 9h16l-1-5H5zM5 9v11h14V9M9 20v-6h6v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
     <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
-    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 10a4 4 0 0 1 0 8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
-    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-tool" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5 5L3.5 17.5l3 3 6.2-6.2a4 4 0 0 0 5-5l-2.4 2.4-2.6-.6-.6-2.6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
     <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 9h8M8 12h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
     <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.2 4.1 1 5.8L12 17l-5.3 2.6 1-5.8-4.2-4.1 5.9-.9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
-    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M11 12l9-9M16 7l2 2M14 9l2 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
     <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
     <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
     <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v5M12 8h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
     <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-chevron-r" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-cloud2" viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 10a4 4 0 0 1 0 8z" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
     <symbol id="i-logo" viewBox="0 0 24 24"><path d="M5 5h10l4 4-4 4H9l-4 4z" fill="none" stroke="#f4b6c8" stroke-width="2" stroke-linejoin="round"/></symbol>
   </defs>
 </svg>
@@ -191,32 +215,15 @@
         <p>Выбирай срок. Чем дольше подписка, тем ниже цена дня.</p>
         <div class="row">
           <div>
-            <div>от <b style="font-size:28px">129 ₽</b></div>
-            <div style="font-size:14px;opacity:.8">за 7 дней</div>
+            <div>от <b style="font-size:28px" id="heroPrice">—</b></div>
+            <div style="font-size:14px;opacity:.8" id="heroDays">&nbsp;</div>
           </div>
           <button class="btn" data-go="store">Выбрать срок <svg width="18" height="18"><use href="#i-chevron-r"/></svg></button>
         </div>
       </div>
 
       <div class="section-title">Выбери продукт</div>
-
-      <div class="item" data-go="store" data-product="shield">
-        <div class="chip a"><svg width="24" height="24"><use href="#i-shield"/></svg></div>
-        <div class="info"><div class="name">Shield</div><div class="desc">Безопасность и защита данных</div></div>
-        <div class="price">от 129 ₽</div>
-      </div>
-
-      <div class="item" data-go="store" data-product="cloud">
-        <div class="chip b"><svg width="24" height="24"><use href="#i-cloud"/></svg></div>
-        <div class="info"><div class="name">Cloud</div><div class="desc">Облачное хранилище и синхронизация</div></div>
-        <div class="price">от 249 ₽</div>
-      </div>
-
-      <div class="item" data-go="store" data-product="bolt">
-        <div class="chip c"><svg width="24" height="24"><use href="#i-bolt"/></svg></div>
-        <div class="info"><div class="name">Bolt</div><div class="desc">Уведомления и автоматизация</div></div>
-        <div class="price">от 199 ₽</div>
-      </div>
+      <div id="homeProducts"></div>
 
       <div class="card" style="margin-top:10px">
         <div style="font-size:19px;font-weight:500">Больше о Nova</div>
@@ -231,38 +238,45 @@
     <!-- МАГАЗИН -->
     <section class="screen" id="screen-store">
       <h1>Подписка Nova</h1>
-      <p class="sub">Выбери продукт и срок подписки.</p>
+      <p class="sub">Выбери категорию, продукт и срок подписки.</p>
 
-      <div class="segment" id="productSeg">
-        <button data-p="shield" class="on">Shield</button>
-        <button data-p="cloud">Cloud</button>
-        <button data-p="bolt">Bolt</button>
+      <div class="card empty" id="storeEmpty" style="display:none">
+        <div class="big">🛒</div>
+        <h3>Пока пусто</h3>
+        <p>Товары скоро появятся.</p>
       </div>
 
-      <div class="card">
-        <div style="display:flex;align-items:center;gap:14px">
-          <div class="chip a" id="storeIcon"><svg width="24" height="24"><use href="#i-shield"/></svg></div>
-          <div>
-            <div style="font-size:19px;font-weight:500" id="storeName">Shield</div>
-            <div class="sub" style="margin:2px 0 0" id="storeDesc">Безопасность и защита данных</div>
+      <div id="storeMain">
+        <div class="segment scroll" id="catSeg"></div>
+        <div class="segment scroll" id="productSeg"></div>
+
+        <div class="card">
+          <div style="display:flex;align-items:center;gap:14px">
+            <div class="chip a" id="storeIcon">📦</div>
+            <div>
+              <div style="font-size:19px;font-weight:500" id="storeName">—</div>
+              <div class="sub" style="margin:2px 0 0" id="storeDesc"></div>
+            </div>
           </div>
+
+          <div class="plans" id="plans"></div>
+
+          <div class="field">
+            <input type="number" id="customDays" placeholder="Например, 23" min="7" max="180" inputmode="numeric">
+            <span>дней</span>
+          </div>
+          <div class="hint">От 7 до 180 дней. Чем дольше, тем ниже цена дня.</div>
+
+          <label class="chk" id="balRow" style="display:none"><input type="checkbox" id="useBal"> <span id="balLbl"></span></label>
+
+          <div class="note"><svg width="18" height="18"><use href="#i-info"/></svg>Оплата и доступ выдаются через бота.</div>
+
+          <div class="total">
+            <span class="hint">Итого</span>
+            <b id="total">—</b>
+          </div>
+          <button class="btn block" id="buyBtn">Оформить подписку</button>
         </div>
-
-        <div class="plans" id="plans"></div>
-
-        <div class="field">
-          <input type="number" id="customDays" placeholder="Например, 23" min="7" max="180" inputmode="numeric">
-          <span>дней</span>
-        </div>
-        <div class="hint">От 7 до 180 дней. Чем дольше, тем ниже цена дня.</div>
-
-        <div class="note"><svg width="18" height="18"><use href="#i-info"/></svg>Оплата и доступ выдаются через бота.</div>
-
-        <div class="total">
-          <span class="hint">Итого</span>
-          <b id="total">129 ₽</b>
-        </div>
-        <button class="btn block" id="buyBtn">Оформить подписку</button>
       </div>
     </section>
 
@@ -281,9 +295,24 @@
         </div>
       </div>
 
-      <div class="section-title">Подписки</div>
+      <div class="card">
+        <div style="font-size:20px;font-weight:500">Рефералы</div>
+        <p class="hint" style="margin-top:6px" id="refHint">Приглашай друзей и получай бонус на баланс.</p>
+        <div class="stats3">
+          <div class="stat"><b id="stFriends">0</b><span>друзей</span></div>
+          <div class="stat"><b id="stEarned">0 ₽</b><span>заработано</span></div>
+          <div class="stat"><b id="stBalance">0 ₽</b><span>баланс</span></div>
+        </div>
+        <div class="field"><input id="refLink" readonly></div>
+        <div class="acts">
+          <button class="btn sm" id="refCopy">Копировать</button>
+          <button class="btn sm outline" id="refShare">Поделиться</button>
+        </div>
+      </div>
+
+      <div class="section-title">Мои заказы</div>
       <div class="card empty" id="subsEmpty">
-        <div class="big"><svg width="64" height="64" viewBox="0 0 24 24"><use href="#i-key"/></svg></div>
+        <div class="big">🔑</div>
         <h3>Здесь появится твой доступ</h3>
         <p>Выбери продукт и удобный срок подписки.</p>
         <button class="btn" data-go="store">Открыть магазин</button>
@@ -315,13 +344,38 @@
         <div class="list-item" id="reviewsBtn2"><svg width="22" height="22"><use href="#i-star"/></svg>Отзывы<span class="arr"><svg width="20" height="20"><use href="#i-ext"/></svg></span></div>
       </div>
     </section>
+
+    <!-- АДМИНКА -->
+    <section class="screen" id="screen-admin">
+      <h1>Админка</h1>
+      <div class="segment scroll" id="adminSeg">
+        <button data-a="orders" class="on">Заказы</button>
+        <button data-a="prods">Товары</button>
+        <button data-a="cats">Категории</button>
+        <button data-a="more">Ещё</button>
+      </div>
+      <div id="adminBody"></div>
+    </section>
   </div>
 
   <nav class="nav">
     <button data-tab="home" class="on"><div class="pill"><svg width="24" height="24"><use href="#i-home"/></svg></div>Главная</button>
     <button data-tab="store"><div class="pill"><svg width="24" height="24"><use href="#i-store"/></svg></div>Магазин</button>
     <button data-tab="profile"><div class="pill"><svg width="24" height="24"><use href="#i-user"/></svg></div>Профиль</button>
+    <button data-tab="admin" id="navAdmin" style="display:none"><div class="pill"><svg width="24" height="24"><use href="#i-tool"/></svg></div>Админ</button>
   </nav>
+
+  <div class="sheet" id="sheet">
+    <div class="panel">
+      <div class="sh-title"></div>
+      <div class="sh-body"></div>
+      <div class="acts">
+        <button class="btn outline" id="shCancel">Отмена</button>
+        <button class="btn" id="shSave">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 </div>
 
@@ -330,97 +384,167 @@ const tg = window.Telegram?.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
 const tgUser = tg?.initDataUnsafe?.user || null;
 
-const PRODUCTS = {
-  shield: { name: "Shield", icon: "i-shield", cls: "a", desc: "Безопасность и защита данных",
-    plans: [{days:7,price:129},{days:15,price:235},{days:30,price:400}] },
-  cloud:  { name: "Cloud",  icon: "i-cloud",  cls: "b", desc: "Облачное хранилище и синхронизация",
-    plans: [{days:7,price:249},{days:15,price:449},{days:30,price:760}] },
-  bolt:   { name: "Bolt",   icon: "i-bolt",   cls: "c", desc: "Уведомления и автоматизация",
-    plans: [{days:7,price:199},{days:15,price:359},{days:30,price:610}] }
-};
-const state = { product: "shield", days: 7, subs: [], theme: "auto" };
+const S = { me: null, cats: [], prods: [], orders: [], links: {}, cat: null, prod: null, days: 7,
+            tab: "home", adminTab: "orders", theme: "auto" };
 
 const $  = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-const icon = (id, size = 20) => `<svg width="${size}" height="${size}"><use href="#${id}"/></svg>`;
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const chipCls = id => ["a", "b", "c"][id % 3];
 function toast(msg) {
   const t = $("#toast"); t.textContent = msg; t.classList.add("show");
-  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2000);
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2200);
+}
+const alertMsg = m => tg?.showAlert ? tg.showAlert(m) : alert(m);
+
+async function api(path, method = "GET", body) {
+  const r = await fetch("/api" + path, {
+    method,
+    headers: { "Content-Type": "application/json", "X-Init-Data": tg?.initData || "" },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  let data = {};
+  try { data = await r.json(); } catch {}
+  if (!r.ok) throw new Error(data.error || "Ошибка " + r.status);
+  return data;
 }
 
-const TITLES = { home: "Nova", store: "Магазин", profile: "Профиль" };
+/* ───────── навигация ───────── */
+const TITLES = { home: "Nova", store: "Магазин", profile: "Профиль", admin: "Админка" };
 function showTab(tab) {
+  S.tab = tab;
   $$(".screen").forEach(s => s.classList.toggle("active", s.id === "screen-" + tab));
   $$(".nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
   $("#topTitle").textContent = TITLES[tab];
   $(".content").scrollTop = 0;
   if (tg) tg.BackButton[tab === "home" ? "hide" : "show"]();
+  if (tab === "admin") renderAdmin();
 }
 $$(".nav button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
-$$("[data-go]").forEach(el => el.onclick = () => {
-  if (el.dataset.product) selectProduct(el.dataset.product);
-  showTab(el.dataset.go);
-});
+$$("[data-go]").forEach(el => el.onclick = () => showTab(el.dataset.go));
 $("#closeBtn").onclick = () => showTab("home");
 if (tg) tg.BackButton.onClick(() => showTab("home"));
-$("#refreshBtn").onclick = () => { renderUser(); toast("Обновлено"); };
+$("#refreshBtn").onclick = async () => { try { await load(); toast("Обновлено"); } catch (e) { toast(e.message); } };
 
-function selectProduct(p) {
-  state.product = p;
-  const prod = PRODUCTS[p];
-  $$("#productSeg button").forEach(b => b.classList.toggle("on", b.dataset.p === p));
-  $("#storeName").textContent = prod.name;
-  $("#storeDesc").textContent = prod.desc;
-  $("#storeIcon").className = "chip " + prod.cls;
-  $("#storeIcon").innerHTML = icon(prod.icon, 24);
-  state.days = prod.plans[0].days;
+/* ───────── данные ───────── */
+async function load() {
+  const d = await api("/bootstrap");
+  S.me = d.me; S.cats = d.categories; S.prods = d.products; S.orders = d.orders; S.links = d.links;
+  renderAll();
+}
+function renderAll() {
+  $("#navAdmin").style.display = S.me?.is_admin ? "flex" : "none";
+  renderUser(); renderHome(); renderStore(); renderProfile();
+  if (S.tab === "admin") renderAdmin();
+}
+
+const shopProds = catId => S.prods.filter(p => p.active && p.category_id === catId && p.plans.length);
+const shopCats = () => S.cats.filter(c => c.active && shopProds(c.id).length);
+const curProd = () => S.prods.find(p => p.id === S.prod);
+const minPlan = p => p.plans.reduce((a, b) => (b.price < a.price ? b : a));
+
+function calcPrice(prod, days) {
+  const pl = [...prod.plans].sort((a, b) => a.days - b.days);
+  const ex = pl.find(p => p.days === days);
+  if (ex) return ex.price;
+  const base = [...pl].reverse().find(p => p.days <= days) || pl[0];
+  return Math.round(base.price / base.days * days);
+}
+function getSel() {
+  const prod = curProd();
+  const custom = parseInt($("#customDays").value, 10);
+  const days = (custom >= 7 && custom <= 180) ? custom : S.days;
+  return { prod, days, price: prod ? calcPrice(prod, days) : 0 };
+}
+
+/* ───────── главная ───────── */
+function renderHome() {
+  const all = S.prods.filter(p => p.active && p.plans.length && shopCats().some(c => c.id === p.category_id));
+  const cheapest = all.map(p => ({ p, m: minPlan(p) })).sort((a, b) => a.m.price - b.m.price)[0];
+  $("#heroPrice").textContent = cheapest ? cheapest.m.price + " ₽" : "—";
+  $("#heroDays").textContent = cheapest ? "за " + cheapest.m.days + " дней" : "\u00a0";
+  $("#homeProducts").innerHTML = all.slice(0, 8).map(p => `
+    <div class="item" data-open="${p.id}">
+      <div class="chip ${chipCls(p.id)}">${esc(p.emoji)}</div>
+      <div class="info"><div class="name">${esc(p.name)}</div><div class="desc">${esc(p.descr)}</div></div>
+      <div class="price">от ${minPlan(p).price} ₽</div>
+    </div>`).join("") || `<p class="sub">Товары скоро появятся.</p>`;
+  $$("#homeProducts [data-open]").forEach(el => el.onclick = () => openProduct(+el.dataset.open));
+}
+function openProduct(id) {
+  const p = S.prods.find(x => x.id === id);
+  if (!p) return;
+  S.cat = p.category_id; selectProduct(id);
+  showTab("store");
+}
+
+/* ───────── магазин ───────── */
+function selectProduct(id) {
+  const p = S.prods.find(x => x.id === id);
+  S.prod = id; S.days = p.plans[0].days;
   $("#customDays").value = "";
+  renderStore();
+}
+function renderStore() {
+  const cats = shopCats();
+  $("#storeEmpty").style.display = cats.length ? "none" : "block";
+  $("#storeMain").style.display = cats.length ? "block" : "none";
+  if (!cats.length) return;
+  if (!cats.some(c => c.id === S.cat)) S.cat = cats[0].id;
+  const prods = shopProds(S.cat);
+  if (!prods.some(p => p.id === S.prod)) { S.prod = prods[0].id; S.days = prods[0].plans[0].days; $("#customDays").value = ""; }
+
+  $("#catSeg").innerHTML = cats.map(c => `<button data-c="${c.id}" class="${c.id === S.cat ? "on" : ""}">${esc(c.emoji)} ${esc(c.name)}</button>`).join("");
+  $$("#catSeg button").forEach(b => b.onclick = () => { S.cat = +b.dataset.c; S.prod = null; renderStore(); });
+  $("#productSeg").innerHTML = prods.map(p => `<button data-p="${p.id}" class="${p.id === S.prod ? "on" : ""}">${esc(p.name)}</button>`).join("");
+  $$("#productSeg button").forEach(b => b.onclick = () => selectProduct(+b.dataset.p));
+
+  const prod = curProd();
+  $("#storeName").textContent = prod.name;
+  $("#storeDesc").textContent = prod.descr;
+  $("#storeIcon").className = "chip " + chipCls(prod.id);
+  $("#storeIcon").textContent = prod.emoji;
+  const bal = S.me?.balance || 0;
+  $("#balRow").style.display = bal > 0 ? "flex" : "none";
+  $("#balLbl").textContent = `Списать с баланса (${bal} ₽)`;
   renderPlans(); updateTotal();
 }
 function renderPlans() {
-  const prod = PRODUCTS[state.product];
+  const prod = curProd(); if (!prod) return;
   const custom = $("#customDays").value;
-  $("#plans").innerHTML = prod.plans.map(pl => `
-    <div class="plan ${pl.days === state.days && !custom ? "on" : ""}" data-days="${pl.days}">
+  $("#plans").innerHTML = [...prod.plans].sort((a, b) => a.days - b.days).map(pl => `
+    <div class="plan ${pl.days === S.days && !custom ? "on" : ""}" data-days="${pl.days}">
       <div class="d">${pl.days} дней</div>
       <div class="p">${pl.price} ₽</div>
     </div>`).join("");
   $$("#plans .plan").forEach(el => el.onclick = () => {
-    state.days = +el.dataset.days;
-    $("#customDays").value = "";
-    renderPlans(); updateTotal();
+    S.days = +el.dataset.days; $("#customDays").value = ""; renderPlans(); updateTotal();
   });
 }
-function getPrice() {
-  const prod = PRODUCTS[state.product];
-  const custom = parseInt($("#customDays").value, 10);
-  if (custom >= 7 && custom <= 180) {
-    const base = prod.plans[0];
-    return { days: custom, price: Math.round((base.price / base.days) * custom) };
-  }
-  const plan = prod.plans.find(p => p.days === state.days) || prod.plans[0];
-  return { days: plan.days, price: plan.price };
-}
 function updateTotal() {
-  const { days, price } = getPrice();
+  const { days, price } = getSel();
   $("#total").textContent = `${price} ₽ за ${days} дн.`;
 }
 $("#customDays").addEventListener("input", () => { renderPlans(); updateTotal(); });
-$$("#productSeg button").forEach(b => b.onclick = () => selectProduct(b.dataset.p));
 
-$("#buyBtn").onclick = () => {
-  const { days, price } = getPrice();
-  if (tg?.sendData) {
-    tg.sendData(JSON.stringify({ action: "buy", product: state.product, days }));
-    return;
-  }
-  state.subs.push({ product: PRODUCTS[state.product].name, days, price,
-    created: new Date().toLocaleDateString("ru-RU") });
-  renderSubs();
-  toast("Подписка оформлена (демо)");
-  showTab("profile");
+$("#buyBtn").onclick = async () => {
+  const { prod, days } = getSel();
+  if (!prod) return;
+  const btn = $("#buyBtn"); btn.disabled = true;
+  try {
+    const r = await api("/order", "POST", { product_id: prod.id, days, use_balance: $("#useBal").checked });
+    $("#useBal").checked = false;
+    await load();
+    const due = r.price - r.paid_balance;
+    alertMsg(`Заказ #${r.order_id} создан.\n` + (due > 0
+      ? `К оплате: ${due} ₽. Реквизиты пришли в бота, либо напиши в поддержку.`
+      : "Оплачено с баланса. Выдача придёт в бота."));
+    showTab("profile");
+  } catch (e) { toast(e.message); }
+  btn.disabled = false;
 };
 
+/* ───────── профиль ───────── */
 function renderUser() {
   if (!tgUser) return;
   const name = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ");
@@ -430,24 +554,44 @@ function renderUser() {
   $("#userHandle").textContent = tgUser.username ? "@" + tgUser.username : "";
   $("#userId").textContent = "ID " + tgUser.id;
   [$("#avatar"), $("#miniAvatar")].forEach(av => {
-    av.innerHTML = tgUser.photo_url ? `<img src="${tgUser.photo_url}" alt="" style="width:100%;height:100%;object-fit:cover">` : letter;
+    av.innerHTML = tgUser.photo_url ? `<img src="${esc(tgUser.photo_url)}" alt="" style="width:100%;height:100%;object-fit:cover">` : letter;
   });
 }
-function renderSubs() {
-  const has = state.subs.length > 0;
+const STATUS = { pending: "Ожидает", done: "Выдан", rejected: "Отклонён" };
+function renderProfile() {
+  if (!S.me) return;
+  $("#stFriends").textContent = S.me.ref_count;
+  $("#stEarned").textContent = S.me.ref_earned + " ₽";
+  $("#stBalance").textContent = S.me.balance + " ₽";
+  $("#refLink").value = S.me.ref_link;
+  $("#refHint").textContent = `С каждой оплаченной покупки друга — ${S.me.ref_percent}% на твой баланс. Баланс можно списать при оформлении.`;
+
+  const has = S.orders.length > 0;
   $("#subsEmpty").style.display = has ? "none" : "block";
   $("#subsList").style.display = has ? "block" : "none";
-  $("#subsList").innerHTML = state.subs.map(s => `
+  $("#subsList").innerHTML = S.orders.map(o => `
     <div class="sub-item">
-      <div class="chip a">${icon("i-key", 22)}</div>
       <div class="info">
-        <div class="t">${s.product} · ${s.days} дн.</div>
-        <div class="m">${s.price} ₽ · с ${s.created}</div>
+        <div class="t">#${o.id} · ${esc(o.product_name)} · ${o.days} дн.</div>
+        <div class="m">${o.price} ₽ · ${new Date(o.created * 1000).toLocaleDateString("ru-RU")}</div>
+        ${o.status === "done" && o.delivery ? `<div class="m" style="color:var(--text);margin-top:6px">${esc(o.delivery)}</div>` : ""}
       </div>
+      <span class="badge ${o.status}">${STATUS[o.status] || o.status}</span>
     </div>`).join("");
 }
+$("#refCopy").onclick = async () => {
+  const v = $("#refLink").value;
+  try { await navigator.clipboard.writeText(v); }
+  catch { $("#refLink").select(); document.execCommand("copy"); }
+  toast("Ссылка скопирована");
+};
+$("#refShare").onclick = () => {
+  const link = $("#refLink").value;
+  openTg("https://t.me/share/url?url=" + encodeURIComponent(link) + "&text=" + encodeURIComponent("Заходи в Nova"));
+};
+
 $$("#themeSeg button").forEach(b => b.onclick = () => {
-  state.theme = b.dataset.theme;
+  S.theme = b.dataset.theme;
   $$("#themeSeg button").forEach(x => x.classList.toggle("on", x === b));
   applyTheme();
 });
@@ -456,23 +600,193 @@ $$("#langSeg button").forEach(b => b.onclick = () => {
   toast(b.dataset.lang === "ru" ? "Язык: русский" : "Language: English (демо)");
 });
 function applyTheme() {
-  const dark = state.theme === "dark" || (state.theme === "auto" && tg?.colorScheme !== "light");
+  const dark = S.theme === "dark" || (S.theme === "auto" && tg?.colorScheme !== "light");
   const v = dark
     ? { "--bg":"#121216", "--surface":"#1f1f25", "--surface2":"#2b2b34", "--text":"#f2f2f5", "--muted":"#9a9aa8", "--nav":"#1b1b21" }
     : { "--bg":"#f5f5f8", "--surface":"#ffffff", "--surface2":"#e4e4ea", "--text":"#17171c", "--muted":"#6b6b78", "--nav":"#ffffff" };
   Object.entries(v).forEach(([k, val]) => document.documentElement.style.setProperty(k, val));
 }
-const openTg = (url) => tg?.openTelegramLink ? tg.openTelegramLink(url) : window.open(url, "_blank");
-const openExt = (url) => tg?.openLink ? tg.openLink(url) : window.open(url, "_blank");
-$("#channelBtn").onclick = $("#channelBtn2").onclick = () => openTg("https://t.me/your_channel");
-$("#reviewsBtn").onclick = $("#reviewsBtn2").onclick = () => openExt("https://your-site.example/reviews");
-$("#supportBtn").onclick = () => openTg("https://t.me/your_support");
 
-renderUser();
-selectProduct("shield");
-renderSubs();
+/* ───────── ссылки ───────── */
+const REVIEWS = "https://t.me/fluxReviwes";
+const SUPPORT = "https://t.me/FluxzFeedback_bot";
+const openTg = url => tg?.openTelegramLink ? tg.openTelegramLink(url) : window.open(url, "_blank");
+$("#channelBtn").onclick = $("#channelBtn2").onclick = () => openTg(S.links.channel || REVIEWS);
+$("#reviewsBtn").onclick = $("#reviewsBtn2").onclick = () => openTg(REVIEWS);
+$("#supportBtn").onclick = () => openTg(SUPPORT);
+
+/* ───────── bottom sheet ───────── */
+function openSheet(title, fields, onSave, saveText = "Сохранить") {
+  const el = $("#sheet");
+  $(".sh-title", el).textContent = title;
+  $(".sh-body", el).innerHTML = fields.map(f => {
+    const id = "f_" + f.k, val = esc(f.value ?? "");
+    if (f.type === "textarea") return `<label class="lbl">${f.label}</label><div class="field"><textarea id="${id}" rows="${f.rows || 4}" placeholder="${esc(f.ph || "")}">${val}</textarea></div>`;
+    if (f.type === "select") return `<label class="lbl">${f.label}</label><div class="field"><select id="${id}">${f.options.map(o => `<option value="${o.v}" ${String(o.v) === String(f.value) ? "selected" : ""}>${esc(o.t)}</option>`).join("")}</select></div>`;
+    if (f.type === "check") return `<label class="chk"><input type="checkbox" id="${id}" ${f.value ? "checked" : ""}> ${f.label}</label>`;
+    return `<label class="lbl">${f.label}</label><div class="field"><input id="${id}" type="${f.type || "text"}" value="${val}" placeholder="${esc(f.ph || "")}" ${f.type === "number" ? 'inputmode="numeric"' : ""}></div>`;
+  }).join("");
+  $("#shSave").textContent = saveText;
+  $("#shSave").onclick = async () => {
+    const v = {};
+    fields.forEach(f => { const e = $("#f_" + f.k); v[f.k] = f.type === "check" ? e.checked : e.value; });
+    try { await onSave(v); closeSheet(); } catch (e) { toast(e.message || "Ошибка"); }
+  };
+  el.classList.add("open");
+}
+const closeSheet = () => $("#sheet").classList.remove("open");
+$("#shCancel").onclick = closeSheet;
+$("#sheet").onclick = e => { if (e.target.id === "sheet") closeSheet(); };
+
+/* ───────── админка ───────── */
+const plansToText = pl => [...pl].sort((a, b) => a.days - b.days).map(p => `${p.days}=${p.price}`).join("\n");
+function textToPlans(t) {
+  return [...t.matchAll(/(\d+)\s*[=:\-\s]\s*(\d+)/g)].map(m => ({ days: +m[1], price: +m[2] }));
+}
+const confirmDlg = (msg, cb) => tg?.showConfirm ? tg.showConfirm(msg, ok => ok && cb()) : (confirm(msg) && cb());
+async function mut(fn) { await fn(); await load(); }
+
+$$("#adminSeg button").forEach(b => b.onclick = () => { S.adminTab = b.dataset.a; renderAdmin(); });
+
+async function renderAdmin() {
+  if (!S.me?.is_admin) return;
+  $$("#adminSeg button").forEach(b => b.classList.toggle("on", b.dataset.a === S.adminTab));
+  const body = $("#adminBody");
+  try {
+    if (S.adminTab === "orders") {
+      const rows = (await api("/admin/orders?status=pending")).orders;
+      body.innerHTML = rows.length ? rows.map(o => `
+        <div class="card">
+          <div style="font-weight:500">#${o.id} · ${esc(o.product_name)} · ${o.days} дн.</div>
+          <div class="hint" style="margin-top:4px">${o.username ? "@" + esc(o.username) : esc(o.first_name || "")} · ID ${o.user_id}<br>
+            ${o.price} ₽${o.paid_balance ? ` (с баланса ${o.paid_balance} ₽)` : ""}</div>
+          <div class="acts">
+            <button class="btn sm" data-act="deliver" data-id="${o.id}">Выдать</button>
+            <button class="btn sm danger" data-act="reject" data-id="${o.id}">Отклонить</button>
+          </div>
+        </div>`).join("") : `<div class="card empty"><h3>Нет ожидающих заказов</h3></div>`;
+    } else if (S.adminTab === "cats") {
+      body.innerHTML = `<button class="btn block" data-act="cat-add" style="margin-bottom:14px">+ Категория</button>` +
+        (S.cats.map(c => `
+        <div class="card">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div style="font-size:26px">${esc(c.emoji)}</div>
+            <div style="flex:1"><div style="font-weight:500">${esc(c.name)}</div>
+              <div class="hint">${c.active ? "активна" : "скрыта"} · товаров: ${S.prods.filter(p => p.category_id === c.id).length}</div></div>
+          </div>
+          <div class="acts">
+            <button class="btn sm outline" data-act="cat-edit" data-id="${c.id}">Изменить</button>
+            <button class="btn sm danger" data-act="cat-del" data-id="${c.id}">Удалить</button>
+          </div>
+        </div>`).join("") || `<p class="sub">Категорий нет.</p>`);
+    } else if (S.adminTab === "prods") {
+      body.innerHTML = `<button class="btn block" data-act="prod-add" style="margin-bottom:14px">+ Товар</button>` +
+        (S.prods.map(p => {
+          const c = S.cats.find(x => x.id === p.category_id);
+          return `<div class="card">
+            <div style="display:flex;align-items:center;gap:12px">
+              <div class="chip ${chipCls(p.id)}">${esc(p.emoji)}</div>
+              <div style="flex:1;min-width:0"><div style="font-weight:500">${esc(p.name)}</div>
+                <div class="hint">${esc(c ? c.name : "без категории")} · ${p.active ? "активен" : "скрыт"}<br>${p.plans.map(x => x.days + "д=" + x.price + "₽").join(" · ")}</div></div>
+            </div>
+            <div class="acts">
+              <button class="btn sm outline" data-act="prod-edit" data-id="${p.id}">Изменить</button>
+              <button class="btn sm danger" data-act="prod-del" data-id="${p.id}">Удалить</button>
+            </div>
+          </div>`;
+        }).join("") || `<p class="sub">Товаров нет.</p>`);
+    } else {
+      const s = await api("/admin/stats");
+      body.innerHTML = `
+        <div class="card">
+          <div class="stats3">
+            <div class="stat"><b>${s.users}</b><span>юзеров</span></div>
+            <div class="stat"><b>${s.orders_done}</b><span>выдано</span></div>
+            <div class="stat"><b>${s.pending}</b><span>ждут</span></div>
+          </div>
+          <div class="hint">Выручка: <b>${s.revenue} ₽</b> · выплачено рефералам: <b>${s.ref_paid} ₽</b></div>
+        </div>
+        <div class="card">
+          <div style="font-weight:500;margin-bottom:6px">Реферальный процент: ${s.ref_percent}%</div>
+          <div class="acts"><button class="btn sm" data-act="ref-pct" data-id="${s.ref_percent}">Изменить</button></div>
+        </div>
+        <div class="card">
+          <div style="font-weight:500;margin-bottom:6px">Баланс пользователя</div>
+          <div class="acts"><button class="btn sm" data-act="balance">Начислить / списать</button></div>
+        </div>
+        <div class="card">
+          <div style="font-weight:500;margin-bottom:6px">Рассылка</div>
+          <div class="acts"><button class="btn sm" data-act="broadcast">Написать всем</button></div>
+        </div>`;
+    }
+  } catch (e) { body.innerHTML = `<div class="card empty"><h3>Ошибка</h3><p>${esc(e.message)}</p></div>`; }
+}
+
+$("#adminBody").onclick = e => {
+  const b = e.target.closest("[data-act]");
+  if (b) adminAct(b.dataset.act, +b.dataset.id);
+};
+
+function catSheet(c) {
+  openSheet(c ? "Категория" : "Новая категория", [
+    { k: "name", label: "Название", value: c?.name || "" },
+    { k: "emoji", label: "Эмодзи", value: c?.emoji || "📦" },
+    { k: "sort", label: "Порядок (0 — первым)", type: "number", value: c?.sort ?? 0 },
+    { k: "active", label: "Показывать в магазине", type: "check", value: c ? !!c.active : true },
+  ], v => mut(() => api("/admin/category", "POST", { id: c?.id, name: v.name, emoji: v.emoji, sort: +v.sort || 0, active: v.active })));
+}
+function prodSheet(p) {
+  if (!S.cats.length) return toast("Сначала создай категорию");
+  openSheet(p ? "Товар" : "Новый товар", [
+    { k: "category_id", label: "Категория", type: "select", value: p?.category_id ?? S.cats[0].id,
+      options: S.cats.map(c => ({ v: c.id, t: c.emoji + " " + c.name })) },
+    { k: "name", label: "Название", value: p?.name || "" },
+    { k: "descr", label: "Описание", value: p?.descr || "" },
+    { k: "emoji", label: "Эмодзи", value: p?.emoji || "📦" },
+    { k: "plans", label: "Тарифы: дни=цена, по строке на тариф", type: "textarea", rows: 4,
+      value: p ? plansToText(p.plans) : "", ph: "7=129\n15=235\n30=400" },
+    { k: "active", label: "Показывать в магазине", type: "check", value: p ? !!p.active : true },
+  ], v => {
+    const plans = textToPlans(v.plans);
+    if (!plans.length) throw new Error("Нужен хотя бы один тариф: 7=129");
+    return mut(() => api("/admin/product", "POST", { id: p?.id, category_id: +v.category_id, name: v.name,
+      descr: v.descr, emoji: v.emoji, plans, active: v.active }));
+  });
+}
+
+function adminAct(act, id) {
+  if (act === "deliver") {
+    openSheet("Выдача заказа #" + id, [{ k: "text", label: "Текст выдачи (ключ, ссылка, инструкция)", type: "textarea", rows: 5 }],
+      v => api(`/admin/order/${id}/deliver`, "POST", { text: v.text }).then(() => { toast("Выдано"); renderAdmin(); }), "Выдать");
+  } else if (act === "reject") {
+    confirmDlg(`Отклонить заказ #${id}? Баланс вернётся.`, async () => {
+      try { await api(`/admin/order/${id}/reject`, "POST", {}); toast("Отклонён"); renderAdmin(); } catch (e) { toast(e.message); }
+    });
+  } else if (act === "cat-add") catSheet(null);
+  else if (act === "cat-edit") catSheet(S.cats.find(c => c.id === id));
+  else if (act === "cat-del") confirmDlg("Удалить категорию?", async () => {
+    try { await mut(() => api(`/admin/category/${id}`, "DELETE")); } catch (e) { toast(e.message); }
+  });
+  else if (act === "prod-add") prodSheet(null);
+  else if (act === "prod-edit") prodSheet(S.prods.find(p => p.id === id));
+  else if (act === "prod-del") confirmDlg("Удалить товар?", async () => {
+    try { await mut(() => api(`/admin/product/${id}`, "DELETE")); } catch (e) { toast(e.message); }
+  });
+  else if (act === "ref-pct") openSheet("Реферальный процент", [{ k: "pct", label: "Процент (0–90)", type: "number", value: id }],
+    v => api("/admin/settings", "POST", { ref_percent: +v.pct }).then(() => { load(); }));
+  else if (act === "balance") openSheet("Баланс", [
+    { k: "uid", label: "ID пользователя", type: "number" },
+    { k: "amount", label: "Сумма (минус — списать)", type: "number" }],
+    v => api("/admin/balance", "POST", { user_id: +v.uid, amount: +v.amount }).then(() => toast("Готово")));
+  else if (act === "broadcast") openSheet("Рассылка", [{ k: "text", label: "Текст", type: "textarea", rows: 5 }],
+    v => api("/admin/broadcast", "POST", { text: v.text }).then(() => toast("Рассылка пошла")), "Отправить");
+}
+
+/* ───────── старт ───────── */
 applyTheme();
 showTab("home");
+renderUser();
+load().catch(e => toast(e.message));
 </script>
 </body>
 </html>
